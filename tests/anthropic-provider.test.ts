@@ -439,3 +439,35 @@ test('requires exactly one final structured submission after completed and cited
     rejectsWithUsage(body);
   }
 });
+
+test('preserves cited first-search findings when a second search adds a different business', () => {
+  const secondUrl = 'https://second-roofing.com/contact';
+  const second = { ...candidate(), name: 'Second Business', website: secondUrl, sources: [{ url: secondUrl, title: 'Second contact page' }] };
+  const body = completedResponse([candidate(), second]);
+  body.content.splice(4, 0,
+    { type: 'server_tool_use', id: 'srvtoolu_second', name: 'web_search', input: { query: 'Second Business Durham estimates' } },
+    { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_second', content: [resultSource(secondUrl)] },
+    { type: 'text', text: 'The second business also serves Durham.', citations: [citation(secondUrl)] });
+  body.usage.server_tool_use = { web_search_requests: 2 };
+  const result = parseAnthropicResearchResponse(body, 'req_both_searches', 2);
+  assert.deepEqual(result.candidates.map((finding) => finding.website), [website, secondUrl]);
+  assert.deepEqual(result.candidates.map((finding) => finding.sources.map((source) => source.url)), [[website], [secondUrl]]);
+  assert.deepEqual(result.usage, { ...knownUsage, searchCalls: 2, costMicros: 30_500 });
+  // Retaining earlier citations does not let search results alone stand in for citations.
+  body.content[3].citations = [];
+  rejectsWithUsage(body, { ...knownUsage, searchCalls: 2, costMicros: 30_500 });
+});
+
+test('rejects citations to a future search result and invented pages on an otherwise evidenced host', () => {
+  const futureUrl = 'https://second-roofing.com/contact';
+  const future = completedResponse();
+  future.content[3].citations = [citation(futureUrl)];
+  future.content.splice(4, 0,
+    { type: 'server_tool_use', id: 'srvtoolu_second', name: 'web_search', input: { query: 'Second Business Durham' } },
+    { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_second', content: [resultSource(futureUrl)] });
+  future.usage.server_tool_use = { web_search_requests: 2 };
+  rejectsWithUsage(future, { ...knownUsage, searchCalls: 2, costMicros: 30_500 });
+  const inventedPage = candidate();
+  inventedPage.sources.push({ url: 'https://evidence-roofing.com/uncited-estimate-page', title: 'Not inspected' });
+  rejectsWithUsage(completedResponse([inventedPage]));
+});
