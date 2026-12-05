@@ -46,12 +46,12 @@ function unexpectedPricingField(body: JsonObject): string | null {
   if (body.model !== MODEL) return 'model';
   if (!record(body.usage)) return 'usage';
   const usage = body.usage;
-  // These metadata fields are nullable. The request explicitly selects standard_only;
-  // pinned Haiku 4.5 has neither fast-mode nor first-party geographic premiums.
-  // Missing metadata is not a contrary report, but explicit nonstandard values still stop work.
+  // The request explicitly selects standard_only; nullable metadata is not a contrary report.
+  // First-party Haiku 4.5 always uses standard geographic pricing, so inference_geo is
+  // informational, not a pricing gate. Keep the exact model check above before applying rates.
+  // https://platform.claude.com/docs/en/about-claude/pricing#data-residency-pricing
   if ((usage.service_tier != null && usage.service_tier !== 'standard') || (body.service_tier != null && body.service_tier !== 'standard')) return 'service tier';
   if ((usage.speed != null && usage.speed !== 'standard') || (body.speed != null && body.speed !== 'standard')) return 'speed';
-  if ((usage.inference_geo != null && usage.inference_geo !== 'global') || (body.inference_geo != null && body.inference_geo !== 'global')) return 'geography';
   return null;
 }
 

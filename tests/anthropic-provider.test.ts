@@ -126,11 +126,11 @@ test('rejects refusal, pause_turn and every non-final stop reason without losing
   rejectsWithUsage(refusal);
 });
 
-test('quarantines unexpected model, tier, fast speed or geographic pricing', () => {
+test('quarantines unexpected model, tier or fast speed', () => {
   const model = completedResponse();
   model.model = 'claude-unexpected';
   rejectsWithUsage(model, knownUsage, true);
-  for (const overrides of [{ service_tier: 'priority' }, { service_tier: 'batch' }, { speed: 'fast' }, { inference_geo: 'us' }]) {
+  for (const overrides of [{ service_tier: 'priority' }, { service_tier: 'batch' }, { speed: 'fast' }]) {
     const body = completedResponse();
     Object.assign(body.usage, overrides);
     rejectsWithUsage(body, knownUsage, true);
@@ -155,7 +155,7 @@ test('nullable or omitted standard-only pricing metadata preserves findings and 
 });
 
 test('pricing rejection identifies its field without echoing untrusted provider values', () => {
-  for (const [field, label] of [['service_tier', 'service tier'], ['speed', 'speed'], ['inference_geo', 'geography']] as const) {
+  for (const [field, label] of [['service_tier', 'service tier'], ['speed', 'speed']] as const) {
     for (const location of ['usage', 'response']) {
       const body = completedResponse();
       Object.assign(location === 'usage' ? body.usage : body, { [field]: 'untrusted-provider-value' });
@@ -169,6 +169,22 @@ test('pricing rejection identifies its field without echoing untrusted provider 
       });
     }
   }
+});
+
+test('pinned Haiku 4.5 geography metadata does not discard findings or quarantine standard-price usage', () => {
+  const expected = parseAnthropicResearchResponse(completedResponse(), 'req_sample', 2);
+  for (const geography of ['global', 'us', 'eu', 'not_available', 'future-region', null, undefined]) {
+    for (const location of ['usage', 'response', 'both']) {
+      const body = completedResponse();
+      if (location !== 'response') body.usage.inference_geo = geography;
+      if (location !== 'usage') Object.assign(body, { inference_geo: geography });
+      assert.deepEqual(parseAnthropicResearchResponse(body, 'req_sample', 2), expected);
+    }
+  }
+  const differentModel = completedResponse();
+  differentModel.model = 'claude-sonnet-4-6';
+  differentModel.usage.inference_geo = 'us';
+  rejectsWithUsage(differentModel, knownUsage, true);
 });
 
 test('unknown or unsafe usage never becomes a zero-cost failure', () => {
