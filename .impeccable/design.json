@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-12T00:00:00Z",
+  "title": "Design System: Oakspan Systems Agency HQ",
+  "extensions": {
+    "typographyMeta": {
+      "display": {
+        "displayName": "Pixel display",
+        "purpose": "Game headings; office architecture uses local Pixelify sizes."
+      },
+      "body": {
+        "displayName": "Operational body",
+        "purpose": "Readable business text; also the separate light demo family."
+      },
+      "code": {
+        "displayName": "Local terminal command",
+        "purpose": "System monospace for the copyable research setup command."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "shared-color",
+        "value": "160ms ease",
+        "purpose": "Background, border, and text-color changes; disabled by reduced motion."
+      },
+      {
+        "name": "office-room",
+        "value": "140ms ease-out",
+        "purpose": "Room background and threshold opacity; disabled by reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-ledger",
+        "value": "1500px"
+      },
+      {
+        "name": "compact-shell",
+        "value": "1100px"
+      },
+      {
+        "name": "compact-room-plaque",
+        "value": "1050px"
+      },
+      {
+        "name": "stack-agency",
+        "value": "850px"
+      },
+      {
+        "name": "stack-office",
+        "value": "700px"
+      },
+      {
+        "name": "mobile-shell",
+        "value": "600px"
+      },
+      {
+        "name": "demo-compact",
+        "value": "1180px"
+      },
+      {
+        "name": "demo-heading",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "description": "Actual game-shell business action, with inherited disabled treatment.",
+      "html": "<button class=\"ds-button-primary\">Save prospect</button>",
+      "css": ".ds-button-primary{font-family:'Manrope Variable',Manrope,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid #b4d88b;border-radius:2px;background:#b4d88b;color:#172719;font-size:12px;font-weight:750;line-height:1.6;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease}.ds-button-primary:hover:not(:disabled){background:#f2ecd8;border-color:#f2ecd8}.ds-button-primary:focus-visible{outline:3px solid #f3d794;outline-offset:4px;}.ds-button-primary:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition:none}}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "description": "Actual game-shell business action, with inherited disabled treatment.",
+      "html": "<button class=\"ds-button-secondary\">Review records</button>",
+      "css": ".ds-button-secondary{font-family:'Manrope Variable',Manrope,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid #82936b;border-radius:2px;background:#122219;color:#f2ecd8;font-size:12px;font-weight:750;line-height:1.6;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease}.ds-button-secondary:hover:not(:disabled){background:#283e2b;border-color:#a8d5a0}.ds-button-secondary:focus-visible{outline:3px solid #f3d794;outline-offset:4px;}.ds-button-secondary:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button-secondary{transition:none}}",
+      "refersTo": "button-secondary"
+    },
+    {
+      "name": "Danger action",
+      "kind": "button",
+      "description": "Actual game-shell business action, with inherited disabled treatment.",
+      "html": "<button class=\"ds-button-danger\">Suppress prospect</button>",
+      "css": ".ds-button-danger{font-family:'Manrope Variable',Manrope,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid #f0ac92;border-radius:2px;background:#f0ac92;color:#101c16;font-size:12px;font-weight:750;line-height:1.6;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease}.ds-button-danger:hover:not(:disabled){background:#f2ecd8;border-color:#f2ecd8}.ds-button-danger:focus-visible{outline:3px solid #f3d794;outline-offset:4px;}.ds-button-danger:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button-danger{transition:none}}",
+      "refersTo": "button-danger"
+    },
+    {
+      "name": "Prospect field",
+      "kind": "input",
+      "description": "Labeled inset working-room field; mobile text remains readable.",
+      "html": "<label class=\"ds-field\">Business name<input placeholder=\"Business name\" /></label>",
+      "css": ".ds-field{font-family:'Manrope Variable',Manrope,sans-serif;display:flex;flex-direction:column;gap:6px;color:#f2ecd8;font-size:12px;font-weight:700}.ds-field input{font-family:'Manrope Variable',Manrope,sans-serif;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #82936b;border-radius:2px;background:#122219;color:#f2ecd8;caret-color:#b4d88b;font-size:13px;font-weight:450;line-height:1.6;transition:border-color 160ms ease}.ds-field input::placeholder{color:#bdc7a7;opacity:1}.ds-field input:hover:not(:disabled){border-color:#a8d5a0}.ds-field input:focus-visible{outline:2px solid #f3d794;outline-offset:3px;border-color:#f3d794}@media(max-width:700px){.ds-field input{padding:10px}}@media(max-width:600px){.ds-field input{font-size:16px;min-height:46px}}@media(prefers-reduced-motion:reduce){.ds-field input{transition:none}}",
+      "refersTo": "field"
+    },
+    {
+      "name": "Utility navigation",
+      "kind": "nav",
+      "description": "Wrapping secondary navigation; the building remains primary.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Agency\"><button class=\"ds-nav-active\" aria-current=\"page\">Agency</button><button>Prospects</button><button>Approvals</button></nav>",
+      "css": ".ds-nav{font-family:'Manrope Variable',Manrope,sans-serif;display:flex;flex-wrap:wrap;gap:4px;padding:4px 24px;background:#122219;border-bottom:1px solid #40533b}.ds-nav button{font-family:'Manrope Variable',Manrope,sans-serif;min-height:44px;padding:8px 13px;border:1px solid transparent;border-radius:0;background:transparent;color:#bdc7a7;font-size:12px;font-weight:650;cursor:pointer;transition:background-color 160ms ease,color 160ms ease}.ds-nav button:hover{background:#283e2b;color:#f2ecd8}.ds-nav .ds-nav-active{background:#192b20;border-color:#82936b;color:#b4d88b}.ds-nav button:focus-visible{outline:3px solid #f3d794;outline-offset:4px;}@media(max-width:600px){.ds-nav{padding:6px 10px}.ds-nav button{flex:1 1 calc(33.33% - 4px);padding:8px 6px;font-size:11px}}@media(prefers-reduced-motion:reduce){.ds-nav button{transition:none}}",
+      "refersTo": "nav-active"
+    },
+    {
+      "name": "State badges",
+      "kind": "chip",
+      "description": "Noninteractive text-bearing neutral, positive, attention, and danger states.",
+      "html": "<div class=\"ds-badges\"><span>Manual workspace</span><span class=\"ds-positive\">Saved</span><span class=\"ds-attention\">Needs review</span><span class=\"ds-danger\">Suppressed</span></div>",
+      "css": ".ds-badges{font-family:'Manrope Variable',Manrope,sans-serif;display:flex;flex-wrap:wrap;gap:8px}.ds-badges span{display:inline-flex;padding:3px 8px;border-radius:2px;background:#283e2b;color:#f2ecd8;font-size:11px;font-weight:750;line-height:1.6}.ds-badges .ds-positive{background:#253d28;color:#b4d88b}.ds-badges .ds-attention{background:#433722;color:#e8c078}.ds-badges .ds-danger{background:#462e25;color:#f0ac92}",
+      "refersTo": "badge"
+    },
+    {
+      "name": "Mission panel",
+      "kind": "card",
+      "description": "A structural mission worksurface, not a floating paper card.",
+      "html": "<section class=\"ds-panel\"><header><h2>Mission board</h2><span>Saved milestones</span></header><div class=\"ds-panel-body\"><h3>Review your next prospect</h3><p>Progress reflects current saved work.</p></div></section>",
+      "css": ".ds-panel{font-family:'Manrope Variable',Manrope,sans-serif;border:1px solid #40533b;border-radius:3px;background:#192b20;color:#f2ecd8}.ds-panel header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:17px 18px}.ds-panel h2{margin:0;font:550 21px/1.25 \"Pixelify Sans Variable\",\"Pixelify Sans\",sans-serif}.ds-panel header span{color:#e8c078;font-size:11px;font-weight:700}.ds-panel-body{padding:0 20px 20px}.ds-panel h3{margin:0;font-size:16px;line-height:1.5}.ds-panel p{margin:8px 0 0;color:#bdc7a7;font-size:12px;line-height:1.8}@media(max-width:600px){.ds-panel header{padding:16px}.ds-panel-body{padding:0 16px 18px}}",
+      "refersTo": "game-panel"
+    },
+    {
+      "name": "Office room plaque",
+      "kind": "custom",
+      "description": "Asset-free excerpt of the actual room button: lintel and plaque; production adds PNG scenery and a character between them.",
+      "html": "<button class=\"ds-room\" aria-label=\"Enter Research Lab\"><span class=\"ds-lintel\">Research Lab <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></span><span class=\"ds-plaque\"><span class=\"ds-person\"><strong>Scout</strong><span>Ready</span></span><span class=\"ds-bottom\"><span>No requests</span><strong>Enter<span class=\"ds-enter\"> workspace</span></strong></span></span></button>",
+      "css": ".ds-room{font-family:'Manrope Variable',Manrope,sans-serif;display:flex;flex-direction:column;width:100%;padding:0;border:0;border-radius:0;background:#192b20;color:#f2ecd8;text-align:left;cursor:pointer;transition:background-color 140ms ease-out}.ds-room:hover{background:color-mix(in srgb,#b4d88b 9%,#192b20)}.ds-room:focus-visible{outline:3px solid #b4d88b;outline-offset:3px}.ds-lintel{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;padding:4px 9px;border-bottom:1px solid #765234;color:#b4d88b;font:500 clamp(14px,1.15vw,18px)/1.1 \"Pixelify Sans Variable\",sans-serif}.ds-plaque{display:flex;flex-direction:column;gap:5px;padding:7px 9px 8px;border-top:1px solid #765234;line-height:1.2}.ds-person,.ds-bottom{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 7px}.ds-person strong{font-size:11px;font-weight:750}.ds-person>span,.ds-bottom>span{color:#bdc7a7;font-size:10px}.ds-bottom>strong{color:#b4d88b;font-size:10px;font-weight:750}.ds-enter{display:none}.ds-room:hover .ds-enter,.ds-room:focus-visible .ds-enter{display:inline}@media(min-width:701px) and (max-width:1050px){.ds-person{flex-direction:column}.ds-enter{display:none!important}}@media(max-width:700px){.ds-lintel{min-height:36px;padding:7px 10px;font-size:18px}.ds-plaque{padding:9px 10px 10px;gap:7px}.ds-person strong{font-size:12px}.ds-person>span,.ds-bottom>span,.ds-bottom>strong{font-size:11px}.ds-enter{display:inline}}@media(prefers-reduced-motion:reduce){.ds-room{transition:none}}"
+    },
+    {
+      "name": "Level HUD meter",
+      "kind": "custom",
+      "description": "Asset-free HUD level excerpt; illustrative static values are not live state.",
+      "html": "<div class=\"ds-level\"><div><strong>Level 1</strong><span>Agency progress</span></div><progress value=\"0\" max=\"100\" aria-label=\"Milestone XP\"></progress><small>0 XP \u00b7 saved milestones</small></div>",
+      "css": ".ds-level{font-family:'Manrope Variable',Manrope,sans-serif;padding:12px 20px;background:#192b20;color:#bdc7a7}.ds-level>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.ds-level strong{color:#b4d88b;font:550 22px/1.4 \"Pixelify Sans Variable\",\"Pixelify Sans\",sans-serif;white-space:nowrap}.ds-level span,.ds-level small{font-size:10px}.ds-level small{display:block;margin-top:4px}.ds-level progress{appearance:none;display:block;width:100%;height:6px;margin-top:5px;border:0;border-radius:0;background:#40533b;accent-color:#b4d88b;overflow:hidden}.ds-level progress::-webkit-progress-bar{background:#40533b}.ds-level progress::-webkit-progress-value{background:#b4d88b}.ds-level progress::-moz-progress-bar{background:#b4d88b}@media(max-width:600px){.ds-level strong{font-size:20px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Woodland Agency Office",
+    "overview": "The internal agency is an office-first pixel-art business-management game. A cutaway building, furnished rooms, and agent characters make the office the primary destination; a compact resource HUD and mission ledger frame it rather than replacing it with a conventional dashboard.\n\nDeep evergreen work surfaces, oak-and-bark architectural trim, fern and amber accents, Pixelify headings, and parchment-tinted Manrope copy connect the woodland building to its entered workspaces. Original raster trees form a canopy behind the rooftop sign, not a replacement for the office. The world represents real saved business records: room entry never spends money, and character presence does not imply autonomous work. Scout is the implemented research worker; other characters represent manual workspaces.",
+    "keyCharacteristics": [
+      "Pixel-art office architecture is the primary navigation.",
+      "Evergreen and moss surfaces with fern, lichen, amber, and warm oak accents.",
+      "Pixel display typography paired with readable operational text.",
+      "Square rooms, near-square controls, and structural floor dividers.",
+      "Text-labeled resources, missions, and states grounded in saved work."
+    ],
+    "rules": [
+      {
+        "name": "The Scope Rule",
+        "body": "Keep the office palette inside the game shell; preserve the separate light fictional-client demo.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the pixel office as the primary destination and make rooms keyboard-operable.",
+      "Do pair Pixelify headings with Manrope business text and visible field labels.",
+      "Do preserve textual state labels and derive progress from saved milestones.",
+      "Do preserve mobile room stacking, large targets, visible focus, and reduced-motion behavior.",
+      "Do keep the light demo visually separate from the game shell."
+    ],
+    "donts": [
+      "Don't replace the woodland pixel headquarters with a conventional forest-and-cream dashboard.",
+      "Don't replace the architectural room system with rounded paper cards carrying game labels.",
+      "Don't imply autonomous workers or financial activity that the backend does not implement.",
+      "Don't spend resources on room entry or award XP for email volume or fictional requests.",
+      "Don't assume game-shell custom properties exist on the document root."
+    ]
+  }
+}

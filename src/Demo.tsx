@@ -1,0 +1,45 @@
+import { useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardList, House, MailWarning, ShieldCheck } from 'lucide-react';
+import { api } from './api';
+import { ActionFeedback, Badge, Empty, dateTime, useAction } from './ui';
+import type { AppState, DemoRequest } from './types';
+
+const blankForm = { name: '', email: '', address: '', project: '', timing: '', phone: '' };
+
+export function Demo({ state, refresh }: { state: AppState; refresh: () => Promise<void> }) {
+  const [form, setForm] = useState(blankForm);
+  const [fictional, setFictional] = useState(false);
+  const [receipt, setReceipt] = useState<DemoRequest | null>(null);
+  const action = useAction();
+  const update = (key: keyof typeof form, value: string) => setForm((previous) => ({ ...previous, [key]: value }));
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void action.run(async () => {
+      const request = await api<DemoRequest>('/api/demo/requests', 'POST', form);
+      setReceipt(request); setForm(blankForm); setFictional(false); await refresh();
+    });
+  };
+  return <div className="demo-page">
+    <div className="demo-environment"><a href="/#hq"><ArrowLeft size={15} aria-hidden="true" />Agency HQ</a><span>Local fictional demo · not a live roofing business</span></div>
+    <header className="roofing-header"><a href="/demo" className="roofing-brand"><House size={30} strokeWidth={1.7} aria-hidden="true" /><span>Oakspan Demo Roofing <small>— fictional</small></span></a><a href="#request-form" className="button lime">Try the request form <ArrowRight size={16} aria-hidden="true" /></a></header>
+    <main id="main-content" className="demo-main">
+      <div className="demo-intro"><div className="demo-story"><h1>A clearer first step for a roofing project.</h1><p className="demo-lead">A simple request. The right details. One place to keep track.</p><p>This fictional page demonstrates an estimate-request workflow—not a roofing estimate, service offer, or appointment booking.</p><ol className="demo-steps"><li><span>1</span><div><strong>Describe a fictional project</strong><p>Choose the type of work and a possible timeline.</p></div></li><li><span>2</span><div><strong>Save the request locally</strong><p>See the saved record appear in the request desk below.</p></div></li><li><span>3</span><div><strong>Try the status workflow</strong><p>Move a sample request from new to contacted to closed.</p></div></li></ol><div className="demo-limit"><MailWarning size={21} aria-hidden="true" /><div><strong>No email is sent.</strong><p>The notification provider is not configured. Nothing on this page contacts a roofer or homeowner.</p></div></div></div>
+      <section className="panel demo-form-panel" aria-labelledby="request-form-heading" id="request-form"><div className="panel-heading"><h2 id="request-form-heading">Try an estimate request</h2><Badge>Fictional only</Badge></div><div className="fictional-warning"><ShieldCheck size={19} aria-hidden="true" /><p><strong>Do not enter real personal information.</strong> Use fictional names, example.test emails, and made-up property details. Requests are stored in this computer’s local database.</p></div>
+        {receipt && <div className="receipt" role="status"><CheckCircle2 size={23} aria-hidden="true" /><div><h3>Fictional request saved locally</h3><p>Reference: <strong>{receipt.id}</strong></p><p>No email was sent. Your sample is available in the local request desk below.</p></div></div>}
+        <button className="text-button sample-button" disabled={action.busy} onClick={() => { setForm({ name: 'Avery Example', email: 'avery@example.test', address: '100 Example Lane — fictional property', project: 'Roof replacement', timing: 'In the next 1–3 months', phone: '' }); setFictional(true); setReceipt(null); action.clear(); }}>Fill with clearly fictional sample details <ArrowRight size={15} aria-hidden="true" /></button>
+        <form onSubmit={submit}><fieldset disabled={action.busy} className="form-grid"><label>Fictional name<input required maxLength={200} autoComplete="off" value={form.name} onChange={(e) => update('name', e.target.value)} placeholder="Avery Example" /></label><label>Fictional email<input required type="email" maxLength={320} autoComplete="off" value={form.email} onChange={(e) => update('email', e.target.value)} placeholder="avery@example.test" /></label><label className="full">Fictional property address<input required maxLength={1000} autoComplete="off" value={form.address} onChange={(e) => update('address', e.target.value)} placeholder="100 Example Lane — fictional" /></label><label>Project type<select required value={form.project} onChange={(e) => update('project', e.target.value)}><option value="">Choose a project</option><option>Roof repair</option><option>Roof replacement</option><option>Roof inspection</option><option>Not sure yet</option></select></label><label>Possible timing<select required value={form.timing} onChange={(e) => update('timing', e.target.value)}><option value="">Choose a timeline</option><option>As soon as possible</option><option>In the next 1–3 months</option><option>In the next 3–6 months</option><option>Just exploring</option></select></label><label className="full">Fictional phone <span className="optional">(optional)</span><input type="tel" maxLength={100} autoComplete="off" value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder="Leave blank for the demo" /></label><label className="check-label full"><input required type="checkbox" checked={fictional} onChange={(e) => setFictional(e.target.checked)} /><span>I am using fictional details only. I understand this saves a local demo request and sends no email.</span></label><button type="submit" className="button primary full submit-demo">{action.busy ? 'Saving local request…' : 'Save fictional request'}<ArrowRight size={17} aria-hidden="true" /></button><p className="field-hint full">No quote, service visit, or response is promised. This is not an emergency service. No payment is collected.</p></fieldset><ActionFeedback action={action} /></form>
+      </section></div>
+      <section className="request-desk" aria-labelledby="request-desk-heading"><div className="section-heading"><div><h2 id="request-desk-heading">Local request desk</h2><p className="muted">Fictional records only. Status changes do not notify anyone.</p></div><Badge>{state.requests.length} saved</Badge></div><div className="notice"><ClipboardList size={19} aria-hidden="true" /><p>This is a local operator preview, not a hosted customer portal. Production hosting, authentication, and notifications have not been configured.</p></div>{state.requests.length ? <div className="request-list">{state.requests.map((request) => <RequestRecord key={request.id} request={request} refresh={refresh} />)}</div> : <section className="panel"><Empty title="Try the full local loop">Submit a fictional project above. Its durable record will appear here, ready for a status update. No sample requests are preloaded.</Empty></section>}</section>
+    </main><footer className="demo-footer"><span>Oakspan Demo Roofing — fictional</span><p>Local demonstration by Oakspan Systems. Not a licensed roofing business or a live contact channel.</p><a href="/#hq">Return to Agency HQ <ArrowRight size={15} aria-hidden="true" /></a></footer>
+  </div>;
+}
+
+function RequestRecord({ request, refresh }: { request: DemoRequest; refresh: () => Promise<void> }) {
+  const [status, setStatus] = useState(request.status);
+  const action = useAction();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void action.run(async () => { await api(`/api/demo/requests/${encodeURIComponent(request.id)}`, 'PATCH', { status }); await refresh(); }, 'Local request status saved. No notification sent.');
+  };
+  return <article className="panel request-record"><div className="request-record-heading"><div><h3>{request.name}</h3><p className="small muted">{dateTime(request.createdAt)} · {request.id}</p></div><Badge tone={request.status === 'new' ? 'attention' : request.status === 'closed' ? 'positive' : ''}>{request.status}</Badge></div><dl className="request-facts"><div><dt>Project</dt><dd>{request.project}</dd></div><div><dt>Timing</dt><dd>{request.timing}</dd></div><div><dt>Fictional property</dt><dd>{request.address}</dd></div><div><dt>Fictional contact</dt><dd>{request.email}{request.phone && <><br />{request.phone}</>}</dd></div></dl><form onSubmit={submit} className="request-status"><label>Local status<select value={status} onChange={(e) => setStatus(e.target.value as DemoRequest['status'])} disabled={action.busy}><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select></label><button className="button secondary" disabled={action.busy || status === request.status} type="submit">{action.busy ? 'Saving…' : 'Save status'}</button></form><ActionFeedback action={action} /></article>;
+}

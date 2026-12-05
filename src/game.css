@@ -1,0 +1,359 @@
+/* Internal agency world. The fictional client demo intentionally keeps styles.css. */
+.game-shell {
+  --game-bg: #101c16;
+  --game-panel: #192b20;
+  --game-inset: #122219;
+  --game-raised: #283e2b;
+  --game-line: #40533b;
+  --game-line-strong: #82936b;
+  --game-text: #f2ecd8;
+  --game-muted: #bdc7a7;
+  --game-mint: #b4d88b;
+  --game-gold: #e8c078;
+  --game-cyan: #a8d5a0;
+  --game-mauve: #c5ce99;
+  --game-red: #f0ac92;
+  --game-positive-bg: #253d28;
+  --game-attention-bg: #433722;
+  --game-danger-bg: #462e25;
+  --game-focus: #f3d794;
+  --game-on-accent: #172719;
+  --game-timber: #765234;
+  --game-timber-dark: #382c20;
+  --game-timber-light: #ad8450;
+  --game-display: 'Pixelify Sans Variable', 'Pixelify Sans', sans-serif;
+  --game-body: 'Manrope Variable', Manrope, sans-serif;
+  --paper: var(--game-panel);
+  --ground: var(--game-bg);
+  --forest: var(--game-mint);
+  --forest-dark: var(--game-positive-bg);
+  --ink: var(--game-text);
+  --muted: var(--game-muted);
+  --border: var(--game-line);
+  --lime: var(--game-mint);
+  --ochre: var(--game-gold);
+  --danger: var(--game-red);
+  --radius: 3px;
+  min-height: 100dvh;
+  background: var(--game-bg);
+  color: var(--game-text);
+  color-scheme: dark;
+  font-family: var(--game-body);
+  font-size: 13px;
+  line-height: 1.65;
+  scrollbar-color: var(--game-line-strong) var(--game-inset);
+}
+.game-shell ::selection { background: var(--game-mint); color: var(--game-on-accent); }
+.game-shell :focus-visible { outline: 3px solid var(--game-focus); outline-offset: 4px; }
+.game-shell :is(input, textarea, select):focus-visible { outline: 2px solid var(--game-focus); outline-offset: 3px; border-color: var(--game-focus); }
+.game-shell :is(h1, h2) { font-family: var(--game-display); font-weight: 550; letter-spacing: 0; }
+.game-shell h1 { font-size: 32px; line-height: 1.15; }
+.game-shell h2 { font-size: 23px; line-height: 1.25; }
+.game-shell h3 { color: var(--game-text); }
+.game-shell a { color: var(--game-cyan); }
+.game-shell a:hover { color: var(--game-text); }
+.game-shell :is(button, a, input, select, textarea) { touch-action: manipulation; }
+.game-shell button { max-width: 100%; }
+.game-shell :is(button, input, select, textarea):disabled { cursor: not-allowed; }
+.game-shell .skip-link { background: var(--game-focus); color: var(--game-on-accent); border-radius: 2px; }
+.game-shell .muted { color: var(--game-muted); }
+
+/* Compact resource strip and utility navigation leave the office in charge. */
+.game-topline { display: flex; align-items: center; gap: 24px; min-height: 64px; padding: 10px 28px; border-bottom: 1px solid var(--game-line); }
+.game-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--game-text) !important; text-decoration: none; font-family: var(--game-display); font-size: 25px; line-height: 1.1; }
+.game-brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--game-mint); color: var(--game-mint); }
+.game-brand small { display: block; margin-top: 3px; font-family: var(--game-body); font-size: 10px; color: var(--game-muted); }
+.game-brand strong { display: block; margin-top: 3px; color: var(--game-muted); font-size: 13px; font-weight: 450; letter-spacing: 0.04em; }
+.game-connection { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 11px; color: var(--game-muted); }
+.game-connection > svg { color: var(--game-mint); flex-shrink: 0; }
+.game-header-actions { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.game-shell .rail-pause { margin: 0; width: auto; min-height: 44px; padding: 8px 12px; border: 1px solid var(--game-line-strong); background: transparent; color: var(--game-text); font-size: 11px; }
+.game-shell .rail-pause:hover:not(:disabled) { background: var(--game-raised); border-color: var(--game-gold); }
+.game-shell .compact-pause { max-width: 340px; }
+.game-shell .compact-pause :is(.notice, .success-message) { margin-top: 8px; font-size: 11px; }
+.game-hud { display: grid; grid-template-columns: minmax(200px, 1.3fr) repeat(4, minmax(0, 1fr)); margin: 0; padding: 0 28px; border-bottom: 1px solid var(--game-line); background: var(--game-panel); }
+.game-hud > :is(div, dl) { min-width: 0; margin: 0; padding: 12px 20px; border-right: 1px solid var(--game-line); }
+.game-hud > :first-child { padding-left: 0; }
+.game-hud > :last-child { border-right: 0; }
+.game-hud dt { color: var(--game-muted); font-size: 10px; }
+.game-hud dd { margin: 0; color: var(--game-text); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.game-hud dd small { margin-left: 5px; color: var(--game-muted); font-size: 10px; font-weight: 450; }
+.hud-level-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.game-hud .hud-level { display: flex; align-items: center; gap: 10px; }
+.hud-level > img { flex-shrink: 0; width: 40px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.hud-level > div { min-width: 0; width: 100%; }
+.hud-level-heading strong { color: var(--game-mint); font-family: var(--game-display); font-size: 22px; font-weight: 550; white-space: nowrap; }
+.hud-level-heading > span { color: var(--game-muted); font-size: 10px; }
+.hud-level progress { margin-top: 5px; }
+.hud-xp { display: block; color: var(--game-muted); font-size: 10px; margin-top: 4px; }
+.game-shell progress { appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 0; background: var(--game-line); accent-color: var(--game-mint); overflow: hidden; }
+.game-shell progress::-webkit-progress-bar { background: var(--game-line); }
+.game-shell progress::-webkit-progress-value { background: var(--game-mint); }
+.game-shell progress::-moz-progress-bar { background: var(--game-mint); }
+.game-nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 24px; border-bottom: 1px solid var(--game-line); background: var(--game-inset); }
+.game-nav :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 13px; border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--game-muted); font-size: 12px; font-weight: 650; text-decoration: none; }
+.game-nav :is(button, a):hover { background: var(--game-raised); color: var(--game-text); }
+.game-nav :is(button, a).is-active { border-color: var(--game-line-strong); color: var(--game-mint); background: var(--game-panel); }
+.game-nav svg { flex-shrink: 0; }
+.game-nav .badge { min-width: 20px; justify-content: center; }
+.game-nav .nav-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; padding: 0 5px; color: var(--game-on-accent); background: var(--game-mint); font-size: 10px; font-variant-numeric: tabular-nums; }
+.game-main { width: 100%; max-width: 1720px; margin: 0 auto; padding: 22px 28px 32px; outline: none; }
+
+/* Agency: the cutaway is the primary navigation, missions are its side ledger. */
+.agency-layout { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 22px; align-items: start; }
+.agency-world, .agency-rail { min-width: 0; }
+.agency-world-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.agency-world-bar h1 { font-size: 30px; }
+.agency-world-bar p { color: var(--game-muted); font-size: 11px; margin-top: 3px; }
+.world-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--game-muted); font-size: 11px; }
+.world-controls button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 12px; background: var(--game-panel); border: 1px solid var(--game-line); color: var(--game-text); }
+.world-controls button:hover { border-color: var(--game-mint); }
+.world-caption { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 18px; margin-top: 12px; color: var(--game-muted); font-size: 11px; }
+.world-caption svg { flex-shrink: 0; margin-top: 2px; color: var(--game-cyan); }
+.world-caption > span { display: inline-flex; align-items: flex-start; gap: 6px; }
+.game-panel { min-width: 0; border: 1px solid var(--game-line); background: var(--game-panel); border-radius: 3px; }
+.game-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 18px; }
+.game-panel-heading h2 { font-size: 21px; }
+.game-panel-heading > svg { flex-shrink: 0; color: var(--game-muted); }
+.game-panel-heading p { margin-top: 5px; color: var(--game-muted); font-size: 11px; }
+.game-panel-body { padding: 0 20px 20px; }
+.agency-rail { display: grid; gap: 18px; }
+.mission-focus { border-color: var(--game-line-strong); }
+.mission-focus > .game-panel-heading { align-items: center; }
+.mission-focus .game-panel-heading h2 { font-size: 22px; }
+.mission-reward { display: inline-flex; align-items: center; gap: 5px; color: var(--game-gold); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.mission-focus h3 { font-size: 16px; line-height: 1.5; }
+.mission-focus .game-panel-body > p { margin-top: 8px; font-size: 12px; color: var(--game-muted); line-height: 1.8; }
+.mission-focus .game-panel-body > .button { width: 100%; margin-top: 18px; }
+.mission-focus .game-panel-body > .mission-prerequisite { color: var(--game-gold); font-size: 11px; }
+.campaign-progress > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.campaign-progress :is(p, span, small) { color: var(--game-muted); font-size: 11px; }
+.campaign-progress strong { color: var(--game-mint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.xp-meter { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; margin: 0 0 9px; }
+.campaign-progress progress + p { margin-top: 12px; }
+.game-quest-list { padding: 0 18px 6px; margin: 0; list-style: none; }
+.game-quest { padding: 12px 0; border-top: 1px solid var(--game-line); }
+.quest-link { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 5px 0; border: 0; background: transparent; color: var(--game-text); text-align: left; }
+.quest-link:hover .quest-title { color: var(--game-cyan); text-decoration: underline; text-underline-offset: 4px; }
+.quest-link > svg { flex-shrink: 0; color: var(--game-muted); }
+.quest-title { flex: 1; min-width: 0; font-size: 12px; font-weight: 650; }
+.quest-xp { flex-shrink: 0; color: var(--game-gold); font-size: 10px; font-variant-numeric: tabular-nums; }
+.quest-copy { padding-left: 25px; margin-top: 2px; color: var(--game-muted); font-size: 11px; line-height: 1.75; }
+.game-quest.is-complete .quest-link > svg, .game-quest.is-complete .quest-xp { color: var(--game-mint); }
+.game-status-note { color: var(--game-muted); font-size: 11px; line-height: 1.8; }
+.game-shell > footer.game-status-note { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 24px; padding: 20px 28px; border-top: 1px solid var(--game-line); }
+.game-shell > footer.game-status-note > span:nth-child(2) { max-width: 65ch; }
+.game-shell > footer.game-status-note a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.agency-feed { margin-top: 24px; }
+.game-shell .agency-feed .audit-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; padding: 0 18px 8px; }
+.game-shell .agency-feed .audit-list > li:not(:last-child)::before { display: none; }
+.game-shell .agency-feed .empty { padding: 14px 22px 25px; text-align: left; }
+.game-shell .agency-feed .empty > svg { display: none; }
+.game-shell .agency-feed .empty p { margin: 6px 0 0; max-width: 75ch; }
+
+/* Entered rooms retain the character, but use real, readable work surfaces. */
+.game-workstation { max-width: 1340px; margin: 0 auto; min-width: 0; }
+.workstation-header { margin-bottom: 26px; padding-bottom: 22px; border-bottom: 1px solid var(--game-line); }
+.return-agency { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 0; margin-bottom: 13px; border: 0; background: transparent; color: var(--game-cyan); font-size: 12px; font-weight: 650; }
+.return-agency:hover { color: var(--game-text); text-decoration: underline; text-underline-offset: 4px; }
+.workstation-identity { display: flex; align-items: center; gap: 20px; }
+.workstation-portrait { flex: 0 0 auto; width: 80px; height: 88px; object-fit: contain; object-position: bottom; image-rendering: pixelated; background: var(--game-inset); border-bottom: 2px solid var(--room-accent, var(--game-mint)); }
+.workstation-intro { min-width: 0; flex: 1; }
+.workstation-intro h1 { font-size: 35px; }
+.workstation-intro p { margin-top: 7px; color: var(--game-muted); font-size: 12px; }
+.workstation-identity > .badge { margin-left: auto; }
+.workstation-body { min-width: 0; }
+.workstation-body > .game-panel + .game-panel { margin-top: 24px; }
+.game-panel > :is(.game-list, .game-stat-list) { padding-inline: 20px; }
+.game-panel-body > .audit-list { margin-top: 20px; padding-inline: 0; }
+.room-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 24px; }
+.room-summary { min-width: 0; padding: 18px 20px; }
+.room-summary + .room-summary { border-left: 1px solid var(--game-line); }
+.room-summary :is(h2, h3, dt) { color: var(--game-muted); font: 600 12px/1.6 var(--game-body); }
+.room-summary :is(strong, dd) { display: block; margin: 6px 0 0; color: var(--game-text); font-size: 23px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.room-summary p { margin-top: 6px; color: var(--game-muted); font-size: 11px; }
+.game-list { list-style: none; margin: 0; padding: 0; }
+.game-list-row, .game-record { min-width: 0; padding: 18px 0; border-top: 1px solid var(--game-line); }
+.game-list-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.game-list-row > div { min-width: 0; }
+.game-list-row :is(h3, strong), .game-record h3 { font-size: 14px; }
+.game-list-row p, .game-record p { color: var(--game-muted); font-size: 12px; margin-top: 5px; overflow-wrap: anywhere; }
+.game-callout { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 24px; padding: 16px 18px; background: var(--game-inset); border: 1px solid var(--game-line); color: var(--game-muted); font-size: 12px; }
+.game-callout:has(> strong) { display: block; }
+.game-callout > strong + p { margin-top: 6px; }
+.game-callout > svg { flex-shrink: 0; margin-top: 2px; color: var(--game-cyan); }
+.game-callout strong { color: var(--game-text); }
+.game-callout p + p { margin-top: 6px; }
+.game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+.game-stat-list { margin: 0; }
+.game-stat-list > div { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--game-line); }
+.game-stat-list dt { color: var(--game-muted); font-size: 12px; }
+.game-stat-list dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.room-empty { padding: 28px 0; }
+.room-empty h3 { font-size: 16px; }
+.room-empty p { margin-top: 8px; color: var(--game-muted); font-size: 12px; }
+
+/* Complete internal translation of the shared prospect, approval and operations UI. */
+.game-shell .panel { border-color: var(--game-line); background: var(--game-panel); border-radius: 3px; }
+.game-shell :is(.panel-heading, .section-heading) { flex-wrap: wrap; }
+.game-shell .panel-heading h2 { font-size: 23px; }
+.game-shell .page-heading { margin: 0 0 24px; }
+.game-shell .page-heading h1 { font-size: 29px; }
+.game-shell .page-heading p { color: var(--game-muted); }
+.game-shell .button { min-height: 44px; padding: 10px 14px; border-radius: 2px; font-size: 12px; }
+.game-shell .button:is(.primary, .lime) { background: var(--game-mint); color: var(--game-on-accent); border-color: var(--game-mint); }
+.game-shell .button:is(.primary, .lime):hover:not(:disabled) { background: var(--game-text); border-color: var(--game-text); color: var(--game-on-accent); }
+.game-shell .button.secondary { background: var(--game-inset); color: var(--game-text); border-color: var(--game-line-strong); }
+.game-shell .button.secondary:hover:not(:disabled) { background: var(--game-raised); border-color: var(--game-cyan); }
+.game-shell .button.danger-button { background: var(--game-red); border-color: var(--game-red); color: var(--game-bg); }
+.game-shell .button.danger-button:hover:not(:disabled) { background: var(--game-text); border-color: var(--game-text); color: var(--game-bg); }
+.game-shell .text-button { min-height: 44px; color: var(--game-cyan); font-size: 12px; }
+.game-shell .text-button:hover:not(:disabled) { color: var(--game-text); }
+.game-shell :is(.danger-text, .text-button.danger-text) { color: var(--game-red); }
+.game-shell .badge { border-radius: 2px; background: var(--game-raised); color: var(--game-text); font-size: 11px; }
+.game-shell .badge.positive { background: var(--game-positive-bg); color: var(--game-mint); }
+.game-shell .badge.attention { background: var(--game-attention-bg); color: var(--game-gold); }
+.game-shell .badge.danger { background: var(--game-danger-bg); color: var(--game-red); }
+.game-shell .notice { background: var(--game-inset); border-color: var(--game-line-strong); color: var(--game-text); border-radius: 3px; font-size: 12px; }
+.game-shell .notice > svg { color: var(--game-cyan); }
+.game-shell .notice.error { background: var(--game-danger-bg); border-color: var(--game-red); color: var(--game-red); }
+.game-shell .notice.error :is(.text-button, svg) { color: var(--game-red); }
+.game-shell .success-message { background: var(--game-positive-bg); color: var(--game-mint); border-radius: 2px; font-size: 12px; }
+.game-shell .suppression-confirm { background: var(--game-danger-bg); border-color: var(--game-red); color: var(--game-red); border-radius: 3px; }
+.game-shell .suppression-confirm h3 { color: var(--game-red); }
+.game-shell label { color: var(--game-text); font-size: 12px; }
+.game-shell :is(input:not([type='checkbox']), select, textarea) { min-height: 44px; border-color: var(--game-line-strong); border-radius: 2px; background: var(--game-inset); color: var(--game-text); caret-color: var(--game-mint); font-size: 13px; }
+.game-shell :is(input, select, textarea):hover:not(:disabled) { border-color: var(--game-cyan); }
+.game-shell :is(input, textarea)::placeholder { color: var(--game-muted); opacity: 1; }
+.game-shell input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--game-mint); }
+.game-shell .check-label { min-height: 44px; align-items: flex-start; padding-top: 4px; }
+.game-shell :is(.optional, .field-hint, .form-footer p, .pipeline-step, .prospect-row small, .record-facts dt, .recipient-line > span, .review-footer > p, .source-preview details, .budget-ledger dt, .budget-ledger > div:nth-child(n + 3) dd, .gate-footnote, .audit-meta, .request-facts dt) { color: var(--game-muted); }
+.game-shell :is(.field-hint, .form-footer p, .gate-footnote, .audit-meta, .record-facts dt) { font-size: 11px; }
+.game-shell :is(.empty > svg, .detail-placeholder > svg, .prospect-row > svg, .search-field > svg, .pipeline-step > svg, .readiness-list svg) { color: var(--game-muted); }
+.game-shell :is(.form-footer, .prospect-list, .prospect-list > li + li, .record-facts, .detail-placeholder .small, .qualification, .detail-actions, .review-footer, .budget-ledger > div, .readiness-list > li, .gate-footnote, .audit-meta span, .request-status, .request-desk) { border-color: var(--game-line); }
+.game-shell .prospect-row:hover { background: var(--game-raised); }
+.game-shell .prospect-row.selected { background: var(--game-positive-bg); }
+.game-shell .prospect-row strong { font-size: 13px; }
+.game-shell .prospect-row small { font-size: 11px; }
+.game-shell :is(.evidence-block, .recipient-line, .source-preview) { background: var(--game-inset); color: var(--game-text); border-radius: 2px; }
+.game-shell .source-preview details p { color: var(--game-text); }
+.game-shell .source-preview summary { min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; color: var(--game-cyan); }
+.game-shell .pipeline-count { color: var(--game-cyan); }
+.game-shell .pipeline-step { font-size: 11px; }
+.game-shell .unsaved-note { color: var(--game-gold); font-size: 12px; }
+.game-shell .status-dot { width: 6px; height: 6px; background: var(--game-mint); border-radius: 0; }
+.game-shell .local-status .status-dot { background: var(--game-mint); }
+.game-shell .audit-dot { background: var(--game-cyan); border-radius: 0; }
+.game-shell .audit-list > li:not(:last-child)::before { background: var(--game-line); }
+.game-shell .audit-list p { font-size: 12px; }
+.game-shell .research-command code { color: var(--game-mint); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+.game-shell .research-sources small { color: var(--game-muted); }
+.game-shell .request-record-heading p { color: var(--game-muted); font-size: 11px; }
+.game-shell :is(.research-budget dd, .budget-ledger dd, .request-facts dd) { color: var(--game-text); }
+.game-shell table { width: 100%; border-collapse: collapse; background: var(--game-panel); }
+.game-shell :is(th, td) { padding: 12px; border-bottom: 1px solid var(--game-line); text-align: left; }
+.game-shell th { color: var(--game-muted); font-size: 11px; }
+.game-shell .loading-skeleton span { background: var(--game-raised); border-radius: 0; }
+.game-shell .boot-screen { margin-top: 0; padding-top: 12vh; }
+.game-shell .boot-brand { font-family: var(--game-display); color: var(--game-mint); font-size: 25px; }
+
+@media (min-width: 1500px) {
+  .agency-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 26px; }
+}
+@media (max-width: 1100px) {
+  .game-topline { gap: 16px; padding-inline: 20px; }
+  .game-connection { max-width: 190px; }
+  .game-hud { padding-inline: 20px; grid-template-columns: minmax(180px, 1.25fr) repeat(4, minmax(0, 1fr)); }
+  .game-hud > :is(div, dl) { padding-inline: 14px; }
+  .game-nav { padding-inline: 16px; }
+  .game-nav :is(button, a) { padding-inline: 10px; font-size: 11px; }
+  .game-main { padding-inline: 20px; }
+  .agency-layout { grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; }
+}
+@media (max-width: 850px) {
+  .game-topline { flex-wrap: wrap; gap: 8px 18px; }
+  .game-brand { margin-right: auto; }
+  .game-connection { max-width: none; order: 3; flex-basis: 100%; }
+  .game-header-actions { margin-left: 0; }
+  .agency-layout { grid-template-columns: minmax(0, 1fr); }
+  .agency-rail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .game-status-note { grid-column: 1 / -1; }
+  .game-hud { grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)); }
+  .game-hud .hud-level { grid-row: span 2; justify-content: center; padding-right: 18px; }
+  .game-hud > :is(div, dl) { padding-block: 8px; }
+  .game-hud > :nth-child(3) { border-right: 0; }
+  .game-hud > :nth-child(n + 4) { border-top: 1px solid var(--game-line); }
+  .game-hud dd { font-size: 16px; }
+  .game-hud dd small { display: block; margin: 1px 0 0; }
+  .room-summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .room-summary + .room-summary { border-left: 0; border-top: 1px solid var(--game-line); }
+}
+@media (max-width: 600px) {
+  .game-topline { padding: 12px 14px; gap: 8px 12px; }
+  .game-brand { font-size: 22px; }
+  .game-brand-mark { width: 30px; height: 34px; }
+  .game-header-actions { flex-basis: 100%; }
+  .game-shell .rail-pause { width: 100%; }
+  .game-shell .compact-pause { max-width: none; width: 100%; }
+  .game-connection { font-size: 10px; order: 0; }
+  .game-hud { padding-inline: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-hud .hud-level { grid-column: 1 / -1; grid-row: auto; padding: 10px 0; border-right: 0; border-bottom: 1px solid var(--game-line); }
+  .game-hud .hud-level-heading { justify-content: flex-start; gap: 14px; }
+  .game-hud .hud-level-heading strong { font-size: 20px; }
+  .hud-xp { margin-top: 6px; }
+  .game-hud > :is(div, dl) { padding: 8px 12px; }
+  .game-hud > :nth-child(even) { padding-left: 0; border-right: 1px solid var(--game-line); }
+  .game-hud > :nth-child(odd) { border-right: 0; }
+  .game-hud dt { font-size: 10px; }
+  .game-hud dd { font-size: 17px; }
+  .game-hud dd small { display: inline; margin-left: 4px; }
+  .game-nav { padding: 6px 10px; gap: 4px; }
+  .game-nav :is(button, a) { flex: 1 1 calc(33.33% - 4px); gap: 6px; padding: 8px 6px; font-size: 11px; white-space: normal; }
+  .game-nav svg { width: 15px; height: 15px; }
+  .game-main { padding: 19px 14px 28px; }
+  .agency-world-bar { align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .agency-world-bar h1 { font-size: 27px; }
+  .world-controls { justify-content: flex-end; font-size: 10px; }
+  .world-caption { font-size: 11px; margin-bottom: 8px; }
+  .agency-layout { gap: 20px; }
+  .agency-rail { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .game-panel-heading { padding: 16px; }
+  .game-panel-body { padding: 0 16px 18px; }
+  .game-panel > :is(.game-list, .game-stat-list) { padding-inline: 16px; }
+  .game-shell > footer.game-status-note { padding-inline: 14px; }
+  .game-shell .agency-feed .audit-list { grid-template-columns: minmax(0, 1fr); padding-inline: 16px; }
+  .game-shell .agency-feed .empty { padding-inline: 16px; }
+  .workstation-header { margin-bottom: 22px; padding-bottom: 18px; }
+  .workstation-identity { flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .workstation-portrait { width: 64px; height: 76px; }
+  .workstation-intro { flex: 1 1 200px; }
+  .workstation-intro h1 { font-size: 30px; }
+  .workstation-intro p { font-size: 12px; margin-top: 5px; }
+  .workstation-identity > .badge { margin-left: 78px; }
+  .game-shell .page-heading h1 { font-size: 27px; }
+  .game-shell .panel-heading { padding: 18px 16px; }
+  .game-shell .panel-heading h2 { font-size: 23px; }
+  .game-shell :is(.research-body, .prospect-detail) { padding-inline: 16px; }
+  .game-shell :is(.operations-control, .budget-panel) { padding-inline: 16px; }
+  .game-shell :is(input:not([type='checkbox']), select, textarea, .filter-label select, .request-status select) { min-height: 46px; font-size: 16px; }
+  .game-shell .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .game-shell .form-panel > form { padding-inline: 16px; }
+  .game-shell .button { min-height: 44px; font-size: 12px; }
+  .game-shell .text-button { min-height: 44px; }
+  .game-shell .pipeline-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; padding: 16px; }
+  .game-shell .pipeline-step { font-size: 11px; }
+  .game-shell .pipeline-count { font-size: 24px; }
+  .game-shell .pipeline-step > svg { display: none; }
+  .game-shell .directory-filters { padding-inline: 16px; }
+  .game-shell .prospect-row { flex-wrap: wrap; padding: 16px; }
+  .game-shell .prospect-row .badge { font-size: 10px; }
+  .game-shell .record-facts > div { grid-template-columns: 65px minmax(0, 1fr); }
+  .game-shell .draft-editor { padding: 18px 16px; }
+  .game-shell .review-footer > .button-row > .button { flex-basis: 100%; }
+  .game-shell .readiness-list { padding-inline: 16px; }
+  .game-shell .readiness-list .badge { font-size: 10px; }
+  .game-shell .gate-footnote { margin-inline: 16px; }
+  .game-list-row { align-items: flex-start; flex-wrap: wrap; }
+  .game-stat-list > div { gap: 14px; }
+  .game-callout { padding: 14px; }
+}

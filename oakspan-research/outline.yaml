@@ -1,0 +1,38 @@
+topic: Oakspan Systems agent-operated roofing agency
+as_of: '2026-11-11'
+status: preliminary_research
+research_window: Currently available tools, pricing, and requirements; older authoritative sources where applicable
+items:
+  - agency_departments_and_handoffs
+  - evidence_based_prospecting
+  - cold_email_compliance_and_provider_policies
+  - qualification_and_sales_handoff
+  - demos_and_hosted_client_product
+  - local_agent_runtime_and_restart_recovery
+  - dashboard_approvals_and_audit
+  - hosted_tenant_security_and_notifications
+  - tools_costs_and_unit_economics
+  - contracts_payments_support_and_cancellation
+  - pilot_gates_and_measurement
+execution:
+  mode: preliminary_research_only
+  output_dir: ./oakspan-research
+  completed_parallel_workstreams: 2
+  deep_research: not_requested
+  future_batch_size: null
+  future_items_per_agent: null
+constraints:
+  market: Independent residential roofing contractors within approximately 25 miles of Durham NC
+  pilot_prospects: 10
+  founder_hours_per_week: '5-8'
+  monthly_total_budget_usd: '200-300'
+  monthly_ai_cap_usd: 75
+  channels: [cold_email]
+  first_pilot_outgoing_messages: human_approved
+  internal_host: personal_computer
+  dashboard_access: local_only
+  customer_host: independent_hosted_infrastructure
+  standard_setup_usd: 750
+  standard_monthly_usd: 149
+  discounts: founder_only
+  expansion: One paying client followed by explicit founder review

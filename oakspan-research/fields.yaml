@@ -1,0 +1,55 @@
+categories:
+  evidence:
+    - name: source_url
+      description: Official documentation supporting each factual claim
+      detail_level: detailed
+    - name: checked_at
+      description: Research date and any source effective date
+      detail_level: brief
+    - name: confidence
+      description: Verified fact, proposed design, estimate, or unresolved prerequisite
+      detail_level: brief
+  operations:
+    - name: responsibility
+      description: Department, agent role, inputs, outputs, and human owner
+      detail_level: detailed
+    - name: state_and_handoff
+      description: Entry criteria, durable transition, evidence, and downstream consumer
+      detail_level: detailed
+    - name: permissions
+      description: Allowed actions, approvals, revocation, and enforcement boundary
+      detail_level: detailed
+    - name: failure_recovery
+      description: Retry safety, duplicate prevention, ambiguous outcomes, and escalation
+      detail_level: detailed
+  tooling:
+    - name: pricing
+      description: Base cost, commitment, variable charges, taxes, and cost uncertainty
+      detail_level: detailed
+    - name: acceptable_use
+      description: Provider policy separately from statutory permission
+      detail_level: detailed
+    - name: integration
+      description: Authentication, API, operational limits, and setup prerequisites
+      detail_level: moderate
+    - name: data_handling
+      description: Tenant isolation, minimization, retention, backup, deletion, and access
+      detail_level: detailed
+  business:
+    - name: acceptance_criteria
+      description: Consumer-visible proof and launch or expansion gate
+      detail_level: detailed
+    - name: economics
+      description: Revenue, variable expense, founder labor, and acquisition effort
+      detail_level: detailed
+    - name: unresolved_decision
+      description: Missing choice that genuinely blocks launch rather than research
+      detail_level: moderate
+uncertain:
+  - domain_and_trademark_clearance
+  - outreach_provider_acceptance_of_exact_campaign
+  - physical_postal_address
+  - actual_api_model_workload_and_cost
+  - tax_and_business_registration_obligations
+  - client_usage_and_support_allowance
+  - actual_customer_demand

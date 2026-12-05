@@ -1,0 +1,354 @@
+.game-shell .office-building {
+  width: 100%;
+  min-width: 0;
+  color: var(--game-text);
+  isolation: isolate;
+}
+
+.game-shell .office-rooftop {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  height: 116px;
+  margin: 0 10px 0 29px;
+  padding: 0 22px;
+  border-bottom: 5px solid var(--game-timber);
+  background: url('/game/forest-canopy.png') center bottom / auto 100% repeat-x;
+  image-rendering: pixelated;
+}
+
+.game-shell .office-roof-sign {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 10px 4px;
+  border: 2px solid var(--game-timber-light);
+  border-bottom: 0;
+  color: var(--game-text);
+  background: var(--game-timber-dark);
+  font: 600 18px/1 'Pixelify Sans Variable', sans-serif;
+  letter-spacing: .035em;
+}
+
+.game-shell .office-roof-sign > span {
+  color: var(--game-muted);
+  font-size: 10px;
+  letter-spacing: .06em;
+}
+
+.game-shell .office-roof-antenna {
+  position: absolute;
+  right: 112px;
+  bottom: 0;
+  height: 30px;
+  width: 3px;
+  background: var(--game-timber-light);
+}
+
+.game-shell .office-roof-antenna::before,
+.game-shell .office-roof-antenna::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 6px;
+  width: 19px;
+  height: 2px;
+  background: var(--game-timber-light);
+}
+
+.game-shell .office-roof-antenna::after { top: 13px; left: -5px; width: 13px; }
+
+.game-shell .office-roof-vent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 53px;
+  height: 19px;
+  border: 3px solid var(--game-timber);
+  border-bottom: 0;
+  background: var(--game-timber-dark);
+}
+
+.game-shell .office-roof-vent i { height: 9px; width: 3px; background: var(--game-timber-light); }
+
+.game-shell .office-structure {
+  border: 5px solid var(--game-timber);
+  border-top-width: 3px;
+  background: var(--game-bg);
+}
+
+.game-shell .office-floor {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  margin: 0;
+}
+
+.game-shell .office-floor + .office-floor { border-top: 7px solid var(--game-timber); }
+
+.game-shell .office-floor-marker {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 9px 3px;
+  border-right: 3px solid var(--game-timber);
+  color: var(--game-muted);
+  background: var(--game-timber-dark);
+}
+
+.game-shell .office-floor-marker > span {
+  font: 400 12px/1 'Pixelify Sans Variable', sans-serif;
+}
+
+.game-shell .office-floor-marker > i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--game-timber-light);
+}
+
+.game-shell .office-floor-rooms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  gap: 5px;
+  background: var(--game-timber);
+}
+
+.game-shell button.office-room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: var(--game-panel);
+  color: var(--game-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game-shell button.office-room:hover {
+  background: color-mix(in srgb, var(--room-accent) 9%, var(--game-panel));
+  color: var(--game-text);
+}
+
+.game-shell button.office-room:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--room-accent);
+  outline-offset: 3px;
+}
+
+.game-shell .office-room-lintel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border-bottom: 1px solid var(--game-timber);
+  color: var(--room-accent);
+}
+
+.game-shell .office-room-lintel > strong {
+  overflow-wrap: anywhere;
+  font: 500 clamp(14px, 1.15vw, 18px)/1.1 'Pixelify Sans Variable', sans-serif;
+}
+
+.game-shell .office-room-lintel svg { flex: 0 0 auto; }
+
+.game-shell .office-room-scene {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 12 / 7;
+  overflow: hidden;
+  background: var(--game-bg);
+}
+
+.game-shell .office-room-art,
+.game-shell .office-archive-extension {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  user-select: none;
+  pointer-events: none;
+}
+
+.game-shell .office-room-agent {
+  display: block;
+  position: absolute;
+  width: 12.5%;
+  height: auto;
+  bottom: 9%;
+  left: 55%;
+  image-rendering: pixelated;
+  user-select: none;
+  pointer-events: none;
+}
+
+.game-shell .office-room--command .office-room-agent { left: 66%; }
+.game-shell .office-room--research .office-room-agent { left: 29%; }
+.game-shell .office-room--pipeline .office-room-agent { left: 62%; }
+.game-shell .office-room--outreach .office-room-agent { left: 22%; }
+.game-shell .office-room--sales .office-room-agent { left: 43%; }
+.game-shell .office-room--workshop .office-room-agent { left: 66%; }
+.game-shell .office-room--finance .office-room-agent { left: 56%; }
+
+.game-shell .office-room-threshold {
+  position: absolute;
+  bottom: 0;
+  left: 4%;
+  right: 4%;
+  height: 2px;
+  background: var(--room-accent);
+  opacity: .4;
+  transition: opacity 140ms ease-out;
+}
+
+.game-shell .office-room:hover .office-room-threshold,
+.game-shell .office-room:focus-visible .office-room-threshold { opacity: 1; }
+
+.game-shell .office-room-plaque {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px 8px;
+  border-top: 1px solid var(--game-timber);
+  line-height: 1.2;
+}
+
+.game-shell .office-room-person,
+.game-shell .office-room-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  min-width: 0;
+}
+
+.game-shell .office-room-person > strong {
+  color: var(--game-text);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.game-shell .office-room-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--game-muted);
+  font-size: 10px;
+}
+
+.game-shell .office-state-light {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  background: var(--game-muted);
+}
+
+.game-shell .office-room--attention .office-room-state,
+.game-shell .office-room--working .office-room-state { color: var(--room-accent); }
+
+.game-shell .office-room--attention .office-state-light,
+.game-shell .office-room--working .office-state-light { background: var(--room-accent); }
+
+.game-shell .office-room-count {
+  color: var(--game-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-shell .office-room-action {
+  margin-left: auto;
+  color: var(--room-accent);
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.game-shell .office-room-enter-hint { display: none; }
+.game-shell .office-room:hover .office-room-enter-hint,
+.game-shell .office-room:focus-visible .office-room-enter-hint { display: inline; }
+
+.game-shell .office-room--archive { grid-column: span 2; }
+.game-shell .office-room--archive .office-room-scene { aspect-ratio: 24 / 7; display: flex; }
+.game-shell .office-room--archive .office-room-art,
+.game-shell .office-archive-extension { width: 50%; }
+.game-shell .office-archive-extension { transform: scaleX(-1); }
+.game-shell .office-room--archive .office-room-agent { width: 6.25%; left: 46%; }
+
+.game-shell .office-foundation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 22px;
+  margin-left: 29px;
+  padding: 0 16px;
+  border-bottom: 3px solid var(--game-timber);
+  color: var(--game-muted);
+  font: 400 10px/1 'Pixelify Sans Variable', sans-serif;
+  background: var(--game-timber-dark);
+}
+
+.game-shell .office-foundation > span { width: 21px; height: 3px; background: var(--game-timber-light); }
+
+.game-shell .office-accessibility-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1050px) and (min-width: 701px) {
+  .game-shell .office-room-lintel { padding-inline: 6px; }
+  .game-shell .office-room-plaque { padding-inline: 6px; }
+  .game-shell .office-room-person { align-items: start; flex-direction: column; }
+  .game-shell .office-room-enter-hint { display: none !important; }
+}
+
+@media (max-width: 700px) {
+  .game-shell .office-rooftop { height: 108px; margin-left: 0; padding-inline: 9px; }
+  .game-shell .office-roof-sign { font-size: 17px; gap: 8px; }
+  .game-shell .office-roof-sign > span { font-size: 9px; }
+  .game-shell .office-roof-antenna { right: 75px; }
+  .game-shell .office-roof-vent { width: 35px; }
+  .game-shell .office-structure { border-width: 4px; }
+  .game-shell .office-floor { grid-template-columns: 18px minmax(0, 1fr); }
+  .game-shell .office-floor-marker { padding-inline: 1px; border-right-width: 2px; }
+  .game-shell .office-floor-marker > span { font-size: 10px; }
+  .game-shell .office-floor-rooms { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .game-shell .office-room--archive { grid-column: auto; }
+  .game-shell .office-room--archive .office-room-scene { aspect-ratio: 12 / 7; }
+  .game-shell .office-room--archive .office-room-art { width: 100%; }
+  .game-shell .office-archive-extension { display: none; }
+  .game-shell .office-room--archive .office-room-agent { width: 12.5%; left: 54%; }
+  .game-shell .office-room-lintel { min-height: 36px; padding: 7px 10px; }
+  .game-shell .office-room-lintel > strong { font-size: 18px; }
+  .game-shell .office-room-plaque { padding: 9px 10px 10px; gap: 7px; }
+  .game-shell .office-room-person > strong { font-size: 12px; }
+  .game-shell .office-room-state, .game-shell .office-room-count, .game-shell .office-room-action { font-size: 11px; }
+  .game-shell .office-room-enter-hint { display: inline; }
+  .game-shell .office-foundation { margin-left: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-shell button.office-room,
+  .game-shell .office-room-threshold { transition: none; }
+}
