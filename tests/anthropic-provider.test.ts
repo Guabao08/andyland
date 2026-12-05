@@ -12,13 +12,14 @@ function resultSource(url = website) { return { type: 'web_search_result', url, 
 function citation(url = website) { return { type: 'web_search_result_location', url, title: 'Contact Evidence Roofing', encrypted_index: 'opaque-citation-index', cited_text: 'Durham service area. Call to request an estimate.' }; }
 function completedResponse(candidates = [candidate()]) {
   return {
-    id: 'msg_research_sample', type: 'message', role: 'assistant', model: RESEARCH_PROVIDERS.anthropic.model as string, stop_reason: 'end_turn',
+    id: 'msg_research_sample', type: 'message', role: 'assistant', model: RESEARCH_PROVIDERS.anthropic.model as string, stop_reason: 'tool_use',
     usage: { input_tokens: 10_000, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, server_tool_use: { web_search_requests: 1 } as Record<string, unknown>, service_tier: 'standard' } as Record<string, unknown>,
     content: [
       { type: 'text', text: 'I will search for public business evidence.' },
       { type: 'server_tool_use', id: 'srvtoolu_sample', name: 'web_search', input: { query: 'Durham NC roofing estimates' } },
       { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_sample', content: [resultSource()] },
-      { type: 'text', text: JSON.stringify({ candidates }), citations: [citation()] },
+      { type: 'text', text: 'The inspected Durham contact page asks customers to call for estimates.', citations: [citation()] },
+      { type: 'tool_use', name: 'submit_research', id: 'toolu_submission', input: { candidates } },
     ] as Record<string, unknown>[],
   };
 }
@@ -43,10 +44,11 @@ test('accepts only exact hosted and natively cited first-party evidence with com
   assert.deepEqual(result.candidates, [{ name: finding.name, website, locality: `${finding.locality} — ${finding.locationEvidence}`, observation: finding.observation, uncertainty: finding.uncertainty, sources: finding.sources }]);
 });
 
-test('joins citation-split final JSON without accepting search preambles as findings', () => {
+test('accepts citation-split prose and markdown without parsing either as research JSON', () => {
   const body = completedResponse();
-  const json = JSON.stringify({ candidates: [candidate()] });
-  body.content.splice(3, 1, { type: 'text', text: json.slice(0, 35), citations: [citation()] }, { type: 'text', text: json.slice(35) });
+  body.content.splice(3, 1,
+    { type: 'text', text: '## Findings\nThe contact page asks visitors to call.', citations: [citation()] },
+    { type: 'text', text: '\n```json\nThis is prose, not the structured result.\n```\nAn unmatched brace: {' });
   assert.equal(parseAnthropicResearchResponse(body, null, 1).candidates[0].website, website);
 });
 
@@ -78,7 +80,7 @@ test('rejects malformed or oversized candidate evidence, duplicate businesses an
   rejectsWithUsage(completedResponse([candidate(), candidate()]));
   rejectsWithUsage(completedResponse([candidate(), candidate(), candidate()]));
   const wrongSource = completedResponse();
-  wrongSource.content[3].text = JSON.stringify({ candidates: [{ ...candidate(), sources: [{ ...candidate().sources[0], unexpected: true }] }] });
+  wrongSource.content[4].input = { candidates: [{ ...candidate(), sources: [{ ...candidate().sources[0], unexpected: true }] }] };
   rejectsWithUsage(wrongSource);
   const missingExactWebsite = candidate();
   missingExactWebsite.sources[0].url = 'https://evidence-roofing.com/service-area';
@@ -95,7 +97,7 @@ test('accepts an empty finding list only after successful hosted research', () =
   assert.deepEqual(parseAnthropicResearchResponse(body, null, 2).candidates, []);
   const noSearch = completedResponse([]);
   noSearch.usage.server_tool_use = { web_search_requests: 0 };
-  noSearch.content = [noSearch.content[3]];
+  noSearch.content = [noSearch.content[4]];
   rejectsWithUsage(noSearch, { ...knownUsage, searchCalls: 0, costMicros: 10_500 });
 });
 
@@ -116,7 +118,7 @@ test('retains known liability for hosted errors, missing results, duplicate tool
 });
 
 test('rejects refusal, pause_turn and every non-final stop reason without losing usage', () => {
-  for (const reason of ['refusal', 'pause_turn', 'max_tokens', 'tool_use', 'stop_sequence', 'model_context_window_exceeded']) {
+  for (const reason of ['refusal', 'pause_turn', 'max_tokens', 'end_turn', 'stop_sequence', 'model_context_window_exceeded']) {
     const body = completedResponse();
     body.stop_reason = reason;
     rejectsWithUsage(body);
@@ -249,7 +251,17 @@ test('submits one bounded Messages request with only two basic hosted searches a
     assert.equal(body.model, RESEARCH_PROVIDERS.anthropic.model);
     assert.equal(body.service_tier, 'standard_only');
     assert.equal(body.max_tokens, 6000);
-    assert.equal(body.tools.length, 1);
+    assert.equal(body.tools.length, 2);
+    assert.equal(body.tools[1].name, 'submit_research');
+    assert.equal(body.tools[1].strict, true);
+    assert.equal(body.output_config, undefined); // Native citations cannot use JSON-output mode.
+    function checkStrictSchema(schema: Record<string, any>) {
+      for (const unsupported of ['minLength', 'maxLength', 'maxItems']) assert.equal(schema[unsupported], undefined);
+      if (schema.type === 'object') assert.equal(schema.additionalProperties, false);
+      for (const child of Object.values(schema.properties ?? {})) checkStrictSchema(child as Record<string, any>);
+      if (schema.items) checkStrictSchema(schema.items);
+    }
+    checkStrictSchema(body.tools[1].input_schema);
     assert.equal(body.tools[0].type, 'web_search_20250305');
     assert.equal(body.tools[0].max_uses, 2);
     assert.equal(body.inference_geo, undefined);
@@ -364,7 +376,7 @@ test('quarantines actual cost above the unchanged dollar reservation even when t
   rejectsWithUsage(body, { inputTokens: 600_000, outputTokens: 100, searchCalls: 1, costMicros: 1_210_500 }, true);
 });
 
-test('rejects client tools, code execution, malformed native citations and non-text final output', () => {
+test('rejects unauthorized client tools, code execution, malformed native citations and non-text evidence', () => {
   for (const replacement of [
     { type: 'tool_use', name: 'send_email', id: 'tool_bad', input: {} },
     { type: 'server_tool_use', name: 'code_execution', id: 'tool_bad', input: { code: 'untrusted' } },
@@ -393,4 +405,37 @@ test('accepts two completed hosted searches while bounding the caller candidate 
   overCallerLimit.content[2].content = [resultSource(), resultSource('https://second-roofing.com/contact')];
   overCallerLimit.content[3].citations = [citation(), citation('https://second-roofing.com/contact')];
   assert.throws(() => parseAnthropicResearchResponse(overCallerLimit, null, 1), (error: unknown) => error instanceof ResearchProviderError && error.usage?.costMicros === knownUsage.costMicros);
+});
+
+test('requires exactly one final structured submission after completed and cited hosted research', () => {
+  const missing = completedResponse();
+  missing.content.pop();
+  // Even syntactically valid JSON text cannot substitute for a schema-constrained submission.
+  missing.content[3].text = JSON.stringify({ candidates: [candidate()] });
+  rejectsWithUsage(missing);
+  const duplicate = completedResponse();
+  duplicate.content.push(duplicate.content[4]);
+  rejectsWithUsage(duplicate);
+  const early = completedResponse();
+  early.content.unshift(early.content.pop()!);
+  rejectsWithUsage(early);
+  const outputAfter = completedResponse();
+  outputAfter.content.push({ type: 'text', text: 'Additional findings after submission' });
+  rejectsWithUsage(outputAfter);
+  const lateSearch = completedResponse();
+  lateSearch.content.push({ type: 'server_tool_use', id: 'srvtoolu_late', name: 'web_search', input: { query: 'more' } });
+  rejectsWithUsage(lateSearch);
+  const pendingSearch = completedResponse();
+  pendingSearch.content.splice(2, 2);
+  rejectsWithUsage(pendingSearch);
+  for (const invalidInput of [undefined, [], 'not an object', JSON.stringify({ candidates: [candidate()] }), { candidates: [candidate()], extra: true }]) {
+    const body = completedResponse();
+    body.content[4].input = invalidInput;
+    rejectsWithUsage(body);
+  }
+  for (const invalidBlock of [{ id: '' }, { id: 'srvtoolu_sample' }, { name: 'send_email' }, { caller: { type: 'code_execution' } }]) {
+    const body = completedResponse();
+    Object.assign(body.content[4], invalidBlock);
+    rejectsWithUsage(body);
+  }
 });

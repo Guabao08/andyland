@@ -63,6 +63,8 @@ Pause prevents the next paid request; a submitted request may finish and be bill
 
 Anthropic uses pinned `claude-haiku-4-5-20251001` with Messages API `web_search_20250305`, at most two searches and 6,000 output tokens per model invocation. Hosted searches can produce up to three invocations in one request, so accounting allows 18,000 aggregate output tokens and counts cache and search usage. Standard Haiku 4.5 rates are $1 per million uncached input tokens, $5 per million output tokens and $10 per thousand searches; cache creation/read tokens are priced separately. Sources: [web search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool), [pricing](https://platform.claude.com/docs/en/about-claude/pricing).
 
+Research findings are submitted through a schema-constrained, data-only result tool rather than parsed from the model's prose. Native cited evidence and completed hosted-search URLs must still support every saved source. The result tool never executes outreach or another request; malformed submissions stop the run and retain reported costs without an automatic retry. See [strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).
+
 To use OpenAI instead, explicitly select it for both credential setup and server startup:
 
 ```sh

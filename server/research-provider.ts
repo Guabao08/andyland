@@ -96,10 +96,14 @@ export function parseResearchResponse(body: unknown, requestId: string | null, m
   return { candidates, usage: usage!, requestId: safeRequestId, responseId };
 }
 
-// Both adapters validate the same bounded founder-review record against their own hosted evidence.
+// OpenAI returns JSON text; both adapters share the same evidence validator.
 export function parseResearchCandidates(text: string, maxCandidates: number, allowlist: ReadonlySet<string>, invalid: (message: string) => never): CandidateInput[] {
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { invalid('The provider returned malformed research JSON. Reported usage was recorded.'); }
+  return validateResearchCandidates(parsed, maxCandidates, allowlist, invalid);
+}
+
+export function validateResearchCandidates(parsed: unknown, maxCandidates: number, allowlist: ReadonlySet<string>, invalid: (message: string) => never): CandidateInput[] {
   if (!record(parsed) || Object.keys(parsed).length !== 1 || !Array.isArray(parsed.candidates) || parsed.candidates.length > Math.min(2, maxCandidates)) invalid('The provider returned an invalid bounded candidate list.');
   const candidates: CandidateInput[] = [];
   const seen = new Set<string>();
