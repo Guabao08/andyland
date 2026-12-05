@@ -3,9 +3,9 @@ import type { Store } from './database.js';
 import type { ResearchStore } from './research-store.js';
 import type { ResearchWorker } from './research-worker.js';
 import { ApiError, objectInput, text } from './validation.js';
-import { readResearchCredential } from './credentials.js';
+import { readResearchCredential, researchProvider } from './credentials.js';
 import { businessHost } from '../shared/business.js';
-import { RESEARCH_MODEL, type ResearchStatus } from '../shared/research.js';
+import type { ResearchStatus } from '../shared/research.js';
 
 export class ResearchController {
   constructor(readonly store: ResearchStore, private readonly agency: Store, private readonly worker: ResearchWorker) {}
@@ -20,8 +20,8 @@ export class ResearchController {
     return {
       ...this.store.snapshot(), paused: this.agency.state().settings.paused,
       provider: {
-        configured: credential.apiKey !== null, source: credential.source, model: RESEARCH_MODEL,
-        storage: process.platform === 'darwin' ? 'macOS Keychain; environment override supported' : 'Local OPENAI_API_KEY environment override',
+        id: researchProvider.id, name: researchProvider.name, configured: credential.apiKey !== null, source: credential.source, model: researchProvider.model,
+        storage: process.platform === 'darwin' ? `${researchProvider.name} macOS Keychain; ${researchProvider.environmentKey} override supported` : `Local ${researchProvider.environmentKey} environment override`,
       },
     };
   }
@@ -30,7 +30,7 @@ export class ResearchController {
 
   private async requireReady() {
     if (this.agency.state().settings.paused) throw new ApiError(409, 'Local operations are paused. Resume them before authorizing research.');
-    if (!(await readResearchCredential()).apiKey) throw new ApiError(409, 'No usable local API key found. Run npm run setup:research in your own terminal.');
+    if (!(await readResearchCredential()).apiKey) throw new ApiError(409, `No usable local ${researchProvider.name} API key found. Run npm run setup:research in your own terminal for the selected provider.`);
     if (this.agency.state().settings.paused) throw new ApiError(409, 'Local operations were paused. No research authorized.');
   }
 

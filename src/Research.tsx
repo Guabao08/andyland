@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, CirclePause, CirclePlay, Copy, RefreshCw, ShieldCheck } from 'lucide-react';
 import { RESEARCH_DEFAULT_RUN_BUDGET, type ResearchCandidate, type ResearchRun, type ResearchRunStatus, type ResearchStatus } from '../shared/research';
+import { RESEARCH_PROVIDERS } from '../shared/research-provider';
 import { api } from './api';
 import { ActionFeedback, Badge, Empty, ErrorNotice, dateTime, money, useAction } from './ui';
 
@@ -51,6 +52,7 @@ export function Research({ refreshWorkspace, operationsPaused }: { refreshWorksp
   const pilotFull = Boolean(status && status.pilotCount >= status.pilotLimit);
   const paused = operationsPaused || status?.paused;
   const blocked = !status?.provider.configured || paused || active || unknown || pilotFull;
+  const setupCommand = `OAKSPAN_RESEARCH_PROVIDER=${status?.provider.id ?? 'anthropic'} npm run setup:research`;
   const start = (event: FormEvent) => {
     event.preventDefault();
     if (!authorized || blocked) return;
@@ -68,15 +70,16 @@ export function Research({ refreshWorkspace, operationsPaused }: { refreshWorksp
       {error && <ErrorNotice message={`${error}${status ? ' The visible research status may be out of date.' : ''}`} retry={() => void load()} />}
       {!status && !error && <p role="status">Loading saved research status…</p>}
       <div className="research-connection">
-        <div><h3>Local provider setup</h3><p>{status ? status.provider.configured ? `Credential available from ${status.provider.source === 'keychain' ? 'macOS Keychain' : 'the local environment'}.` : 'No local credential found. Research cannot start.' : 'Provider status not yet available.'}</p>
+        <div><h3>{status ? `${status.provider.name} provider setup` : 'Local provider setup'}</h3><p>{status ? status.provider.configured ? `Credential available from ${status.provider.source === 'keychain' ? 'macOS Keychain' : 'the local environment'}.` : `No local ${status.provider.name} credential found. Research cannot start.` : 'Provider status not yet available.'}</p>
           <p className="small muted">Run this in your own terminal, from the Oakspan project folder. Never paste an API key into this app or chat.</p></div>
-        <div className="research-command"><code>npm run setup:research</code><button type="button" className="button secondary" disabled={copyAction.busy} onClick={() => void copyAction.run(async () => {
+        <div className="research-command"><code>{setupCommand}</code><button type="button" className="button secondary" disabled={copyAction.busy} onClick={() => void copyAction.run(async () => {
           if (!navigator.clipboard) throw new Error('Clipboard is unavailable. Select and copy the setup command above.');
-          await navigator.clipboard.writeText('npm run setup:research');
+          await navigator.clipboard.writeText(setupCommand);
         }, 'Setup command copied. Run it in your local terminal.')}><Copy size={15} aria-hidden="true" />Copy command</button></div>
         <ActionFeedback action={copyAction} />
         <div className="button-row"><button type="button" className="button secondary" disabled={checking} onClick={() => void load()}><RefreshCw size={15} aria-hidden="true" />{checking ? 'Checking…' : 'Recheck local setup'}</button><span className="small muted">Status checks make no paid request. A configured credential has not been verified for paid API access.</span></div>
-        {status && <p className="small muted research-provider">{status.provider.model} · {status.provider.storage}</p>}
+        {status && <p className="small muted research-provider">{status.provider.name} · {status.provider.model} · {status.provider.storage}</p>}
+        <p className="small muted">Anthropic is the default. OpenAI requires restarting Oakspan with OAKSPAN_RESEARCH_PROVIDER=openai; it is never a paid fallback. Provider changes disable daily scheduling and close prior-provider run authorizations. Existing costs and unresolved liabilities remain.</p>
       </div>
       {status && <>
         <dl className="research-budget" aria-label="Research spending"><div><dt>Estimated used · {status.spend.month} UTC</dt><dd>{money(status.spend.actual)}</dd></div><div><dt>Held for submitted / unknown calls</dt><dd>{money(status.spend.reserved)}</dd></div><div><dt>Monthly research ceiling</dt><dd>{money(status.spend.monthlyCap)}</dd></div><div><dt>Pilot candidates saved</dt><dd>{status.pilotCount} / {status.pilotLimit}</dd></div></dl>
@@ -86,7 +89,7 @@ export function Research({ refreshWorkspace, operationsPaused }: { refreshWorksp
             <h3>Authorize one bounded run</h3>
             <fieldset disabled={action.busy || Boolean(blocked)}>
               <div className="form-grid"><label>Maximum candidates<input type="number" required min="1" max="10" step="1" value={limit} onChange={(event) => setLimit(event.target.value)} /></label><label>Run budget · USD<input type="number" required min="1" max="5" step="0.01" value={budget} onChange={(event) => setBudget(event.target.value)} /></label></div>
-              <label className="check-label research-authorization"><input type="checkbox" required checked={authorized} onChange={(event) => setAuthorized(event.target.checked)} /><span>I authorize paid public-web research up to {money(Number(budget) || 0)} for this run. No outreach is permitted.</span></label>
+              <label className="check-label research-authorization"><input type="checkbox" required checked={authorized} onChange={(event) => setAuthorized(event.target.checked)} /><span>I authorize paid {status.provider.name} public-web research up to {money(Number(budget) || 0)} for this run. No outreach is permitted.</span></label>
               <button className="button primary" type="submit" disabled={!authorized}>{action.busy ? 'Saving…' : 'Start authorized research'}<ArrowRight size={16} aria-hidden="true" /></button>
             </fieldset>
             {blocked && <p className="research-blocked" role="status">{unknown ? 'An earlier call has an unknown outcome. New work is blocked; do not retry it.' : pilotFull ? 'The 10-candidate pilot is complete. Review the saved candidates; rejection does not refill the pilot.' : paused ? 'Local operations are paused. Lift the global pause before authorizing research.' : active ? 'An existing run is queued, working, or paused. Review its status below before starting another.' : 'Complete local provider setup, then recheck to enable research.'}</p>}
@@ -94,7 +97,7 @@ export function Research({ refreshWorkspace, operationsPaused }: { refreshWorksp
           <div className="research-schedule"><h3>Optional daily cycle</h3><label className="check-label"><input type="checkbox" checked={status.scheduled} disabled={action.busy || (!status.scheduled && (!status.provider.configured || Boolean(paused) || Boolean(unknown) || pilotFull))} onChange={(event) => {
             const enabled = event.target.checked;
             void action.run(async () => { await api('/api/research/schedule', 'PATCH', { enabled }); await changed(); }, enabled ? 'Daily research authorized. The total pilot limit remains 10 candidates.' : 'Daily research disabled. An already-submitted request may still finish.');
-          }} /><span>Authorize daily research, up to $3 per run</span></label><p>Off unless you opt in. Stops at 10 unique candidates in total, including accepted and rejected records. No catch-up bursts. This computer and the local server must be running.</p><p className="small muted">{status.scheduled ? status.nextRunAt ? `Next scheduled check: ${dateTime(status.nextRunAt)}.` : 'Daily cycle enabled; waiting for the next eligible check.' : 'Daily cycle is off.'} Pause does not revoke the schedule; turn it off here to remove that authorization.</p></div>
+          }} /><span>Authorize daily {status.provider.name} research, up to $3 per run</span></label><p>Off unless you opt in. Stops at 10 unique candidates in total, including accepted and rejected records. No catch-up bursts. This computer and the local server must be running.</p><p className="small muted">{status.scheduled ? status.nextRunAt ? `Next scheduled check: ${dateTime(status.nextRunAt)}.` : 'Daily cycle enabled; waiting for the next eligible check.' : 'Daily cycle is off.'} Pause does not revoke the schedule; turn it off here to remove that authorization.</p></div>
         </div>
         <ActionFeedback action={action} />
         <div className="research-section-heading"><h3>Run history</h3><span className="small muted">{polling ? 'Checks for saved changes every 10 seconds' : 'No active research polling'}</span></div>
@@ -113,7 +116,7 @@ function RunRecord({ run, paused, busy, change }: { run: ResearchRun; paused: bo
   return <li>
     <div className="research-run-heading"><div><Badge tone={run.status === 'needs_review' || run.status === 'failed' ? 'danger' : run.status === 'completed' ? 'positive' : 'attention'}>{runLabels[run.status]}</Badge><time dateTime={run.createdAt}>{dateTime(run.createdAt)}</time></div>{(canPause || run.status === 'paused') && <button type="button" className="button secondary" disabled={busy || (!canPause && paused)} onClick={() => change(canPause ? 'pause' : 'resume')}>{canPause ? <CirclePause size={16} aria-hidden="true" /> : <CirclePlay size={16} aria-hidden="true" />}{canPause ? 'Pause run' : 'Resume run'}</button>}</div>
     <p className="preserve">{run.message}</p>
-    <p className="small muted">{run.candidateCount} / {run.maxCandidates} candidates · {run.calls} calls · {money(run.spentUsd)} estimated / conservatively allocated + {money(run.reservedUsd)} held · {money(run.budgetUsd)} authorized</p>
+    <p className="small muted">{RESEARCH_PROVIDERS[run.provider].name} · {run.model} · {run.candidateCount} / {run.maxCandidates} candidates · {run.calls} calls · {money(run.spentUsd)} estimated / conservatively allocated + {money(run.reservedUsd)} held · {money(run.budgetUsd)} authorized</p>
     {run.status === 'needs_review' && <>
       <p className="danger-text">A submitted call may have been billed. Resume and automatic retries are blocked. Investigate provider usage and the local incident before closing it.</p>
       <form className="research-review" onSubmit={(event) => {

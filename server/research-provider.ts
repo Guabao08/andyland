@@ -9,7 +9,7 @@ export class ResearchProviderError extends Error {
 }
 
 const ZERO_USAGE: ResearchUsage = { inputTokens: 0, outputTokens: 0, searchCalls: 0, costMicros: 0 };
-const candidateSchema = {
+export const candidateSchema = {
   type: 'object', additionalProperties: false,
   properties: {
     name: { type: 'string', minLength: 1, maxLength: 160 },
@@ -92,8 +92,14 @@ export function parseResearchResponse(body: unknown, requestId: string | null, m
   }
   if (!completedSearch || usage!.searchCalls < 1) invalid('The provider did not complete hosted web research. No findings were accepted.');
   if (texts.length !== 1) invalid('The provider returned an ambiguous structured research result.');
+  const candidates = parseResearchCandidates(texts[0], maxCandidates, allowlist, invalid);
+  return { candidates, usage: usage!, requestId: safeRequestId, responseId };
+}
+
+// Both adapters validate the same bounded founder-review record against their own hosted evidence.
+export function parseResearchCandidates(text: string, maxCandidates: number, allowlist: ReadonlySet<string>, invalid: (message: string) => never): CandidateInput[] {
   let parsed: unknown;
-  try { parsed = JSON.parse(texts[0]); } catch { invalid('The provider returned malformed research JSON. Reported usage was recorded.'); }
+  try { parsed = JSON.parse(text); } catch { invalid('The provider returned malformed research JSON. Reported usage was recorded.'); }
   if (!record(parsed) || Object.keys(parsed).length !== 1 || !Array.isArray(parsed.candidates) || parsed.candidates.length > Math.min(2, maxCandidates)) invalid('The provider returned an invalid bounded candidate list.');
   const candidates: CandidateInput[] = [];
   const seen = new Set<string>();
@@ -115,7 +121,7 @@ export function parseResearchResponse(body: unknown, requestId: string | null, m
     seen.add(host);
     candidates.push({ name: item.name, website, locality: `${item.locality} — ${item.locationEvidence}`, observation: item.observation, uncertainty: item.uncertainty, sources });
   }
-  return { candidates, usage: usage!, requestId: safeRequestId, responseId };
+  return candidates;
 }
 
 export function createResearchProvider(options: { fetchImpl?: typeof fetch } = {}): ResearchProvider {

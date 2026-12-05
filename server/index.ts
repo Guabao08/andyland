@@ -9,8 +9,10 @@ import { openStore } from './database.js';
 import { openResearchStore } from './research-store.js';
 import { ResearchWorker } from './research-worker.js';
 import { ResearchController } from './research-controller.js';
-import { readResearchCredential } from './credentials.js';
+import { readResearchCredential, researchProvider } from './credentials.js';
 import { acquireWorkerLock } from './worker-lock.js';
+import { createResearchProvider } from './research-provider.js';
+import { createAnthropicResearchProvider } from './anthropic-research-provider.js';
 
 const configuredPort = process.env.PORT ?? '4318';
 if (!/^\d+$/u.test(configuredPort) || Number(configuredPort) < 1 || Number(configuredPort) > 65535) {
@@ -26,9 +28,10 @@ if (production && !existsSync(resolve(dist, 'index.html'))) {
 const dataDirectory = resolve(process.env.OAKSPAN_DATA_DIR || 'data');
 const releaseWorkerLock = acquireWorkerLock(dataDirectory);
 const store = openStore(dataDirectory);
-const researchStore = openResearchStore(dataDirectory);
+const researchStore = openResearchStore(dataDirectory, { provider: researchProvider.id });
 const worker = new ResearchWorker({
   store: researchStore,
+  provider: researchProvider.id === 'anthropic' ? createAnthropicResearchProvider() : createResearchProvider(),
   getApiKey: async () => (await readResearchCredential()).apiKey,
   isPaused: () => store.state().settings.paused,
   excludedWebsites: () => store.state().prospects.map((prospect) => prospect.website),

@@ -16,7 +16,7 @@ function fixture(t: TestContext, now?: () => Date) {
   const directory = mkdtempSync(join(tmpdir(), 'oakspan-research-'));
   const connections = new Set<ResearchStore>();
   const workers: ResearchWorker[] = [];
-  function open() { const store = openResearchStore(directory, { now }); connections.add(store); return store; }
+  function open() { const store = openResearchStore(directory, { now, provider: 'openai' }); connections.add(store); return store; }
   const store = open();
   t.after(async () => {
     for (const worker of workers) await worker.stop();
@@ -390,4 +390,21 @@ test('candidate evidence rejects missing uncertainty and source text that cannot
   tooLong.output[0].action!.sources = data.candidates[0].sources.map((source: { url: string; title: string }) => ({ type: 'url', ...source }));
   tooLong.output[1].content![0].text = JSON.stringify(data);
   assert.throws(() => parseResearchResponse(tooLong, null, 2), ResearchProviderError);
+});
+
+test('restart recovery preserves the original completed-call incident explanation and held liability', (t) => {
+  const { store } = fixture(t);
+  const run = store.queueRun({ budgetUsd: 1, maxCandidates: 2 });
+  const call = store.reserveCall(run.id)!;
+  store.markUnknown(call.id, 'The provider returned an unexpected geography. Research stopped for cost investigation.', 'req_incident', 'resp_incident', usage);
+  const incident = store.snapshot().runs[0];
+  store.recoverInterrupted();
+  const recovered = store.snapshot().runs[0];
+  assert.equal(recovered.message, incident.message);
+  assert.equal(recovered.updatedAt, incident.updatedAt);
+  assert.equal(recovered.status, 'needs_review');
+  assert.equal(store.snapshot().spend.reserved, 1);
+  assert.equal(store.calls()[0].requestId, 'req_incident');
+  assert.deepEqual(store.calls()[0].usage, usage);
+  assert.throws(() => store.queueRun({ budgetUsd: 1, maxCandidates: 2 }), isConflict);
 });

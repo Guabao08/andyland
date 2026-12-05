@@ -1,3 +1,5 @@
+import { RESEARCH_PROVIDERS, type ResearchProviderId } from './research-provider.js';
+
 export type ResearchRunStatus = 'queued' | 'running' | 'paused' | 'completed' | 'budget_exhausted' | 'failed' | 'needs_review';
 export type ResearchSource = { url: string; title: string };
 export type ResearchCandidate = {
@@ -7,7 +9,7 @@ export type ResearchCandidate = {
   prospectId: string | null;
 };
 export type ResearchRun = {
-  id: string; status: ResearchRunStatus; maxCandidates: number; budgetUsd: number;
+  id: string; provider: ResearchProviderId; model: string; status: ResearchRunStatus; maxCandidates: number; budgetUsd: number;
   spentUsd: number; reservedUsd: number; calls: number; candidateCount: number;
   message: string; createdAt: string; updatedAt: string;
 };
@@ -18,11 +20,11 @@ export type ResearchSnapshot = {
   nextRunAt: string | null;
 };
 export type ResearchStatus = ResearchSnapshot & {
-  provider: { configured: boolean; source: 'keychain' | 'environment' | 'none'; model: string; storage: string };
+  provider: { id: ResearchProviderId; name: string; configured: boolean; source: 'keychain' | 'environment' | 'none'; model: string; storage: string };
   paused: boolean;
 };
 
-export const RESEARCH_MODEL = 'gpt-5.4-mini-2026-03-17';
+export const RESEARCH_MODEL = RESEARCH_PROVIDERS.openai.model;
 export const RESEARCH_PILOT_LIMIT = 10;
 export const RESEARCH_MONTHLY_CAP = 75;
 export const RESEARCH_CALL_RESERVATION_USD = 1;

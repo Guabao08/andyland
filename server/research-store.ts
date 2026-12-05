@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { ApiError } from './validation.js';
 import { businessHost } from '../shared/business.js';
 import { RESEARCH_CALL_RESERVATION_USD, RESEARCH_DEFAULT_RUN_BUDGET, RESEARCH_MONTHLY_CAP, RESEARCH_PILOT_LIMIT, type ResearchCandidate, type ResearchRun, type ResearchSnapshot, type ResearchSource } from '../shared/research.js';
+import { RESEARCH_PROVIDERS, type ResearchProviderId } from '../shared/research-provider.js';
 
 const MICROS = 1_000_000;
 const RESERVATION = RESEARCH_CALL_RESERVATION_USD * MICROS;
@@ -37,7 +38,7 @@ export interface ResearchStore {
 
 type Row = Record<string, string | number | null>;
 function runFrom(row: Row): ResearchRun {
-  return { id: String(row.id), status: row.status as ResearchRun['status'], maxCandidates: Number(row.max_candidates), budgetUsd: Number(row.budget_micros) / MICROS, spentUsd: Number(row.spent_micros) / MICROS, reservedUsd: Number(row.reserved_micros) / MICROS, calls: Number(row.calls), candidateCount: Number(row.candidate_count), message: String(row.message), createdAt: String(row.created_at), updatedAt: String(row.updated_at) };
+  return { id: String(row.id), provider: row.provider as ResearchProviderId, model: String(row.model), status: row.status as ResearchRun['status'], maxCandidates: Number(row.max_candidates), budgetUsd: Number(row.budget_micros) / MICROS, spentUsd: Number(row.spent_micros) / MICROS, reservedUsd: Number(row.reserved_micros) / MICROS, calls: Number(row.calls), candidateCount: Number(row.candidate_count), message: String(row.message), createdAt: String(row.created_at), updatedAt: String(row.updated_at) };
 }
 function candidateFrom(row: Row): ResearchCandidate {
   return { id: String(row.id), runId: String(row.run_id), name: String(row.name), website: String(row.website), locality: String(row.locality), observation: String(row.observation), uncertainty: String(row.uncertainty), sources: JSON.parse(String(row.sources)) as ResearchSource[], status: row.status as ResearchCandidate['status'], createdAt: String(row.created_at), reviewedAt: row.reviewed_at as string | null, prospectId: row.prospect_id as string | null };
@@ -53,8 +54,9 @@ export function canonicalBusinessHost(value: string): string | null {
   } catch { return null; }
 }
 
-export function openResearchStore(dataDirectory: string, options: { now?: () => Date } = {}): ResearchStore {
+export function openResearchStore(dataDirectory: string, options: { now?: () => Date; provider?: ResearchProviderId } = {}): ResearchStore {
   const now = options.now ?? (() => new Date());
+  const provider = RESEARCH_PROVIDERS[options.provider ?? 'anthropic'];
   const directory = resolve(dataDirectory);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const filename = join(directory, 'research.sqlite');
@@ -62,7 +64,7 @@ export function openResearchStore(dataDirectory: string, options: { now?: () => 
   chmodSync(filename, 0o600);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-  if (version > 1) { db.close(); throw new Error('This research database requires a newer Oakspan version.'); }
+  if (version > 2) { db.close(); throw new Error('This research database requires a newer Oakspan version.'); }
   db.exec(`
     BEGIN IMMEDIATE;
     CREATE TABLE IF NOT EXISTS research_runs (
@@ -95,9 +97,19 @@ export function openResearchStore(dataDirectory: string, options: { now?: () => 
       id INTEGER PRIMARY KEY CHECK(id = 1), scheduled INTEGER NOT NULL DEFAULT 0, next_run_at TEXT
     );
     INSERT OR IGNORE INTO research_settings(id) VALUES(1);
-    PRAGMA user_version = 1;
     COMMIT;
   `);
+  if (version < 2) {
+    db.exec(`
+      BEGIN IMMEDIATE;
+      ALTER TABLE research_runs ADD COLUMN provider TEXT NOT NULL DEFAULT 'openai' CHECK(provider IN ('anthropic', 'openai'));
+      ALTER TABLE research_runs ADD COLUMN model TEXT NOT NULL DEFAULT 'gpt-5.4-mini-2026-03-17';
+      ALTER TABLE research_settings ADD COLUMN provider TEXT NOT NULL DEFAULT 'openai';
+      ALTER TABLE research_settings ADD COLUMN model TEXT NOT NULL DEFAULT 'gpt-5.4-mini-2026-03-17';
+      PRAGMA user_version = 2;
+      COMMIT;
+    `);
+  }
   function transaction<T>(work: () => T): T {
     db.exec('BEGIN IMMEDIATE');
     try { const result = work(); db.exec('COMMIT'); return result; }
@@ -126,9 +138,18 @@ export function openResearchStore(dataDirectory: string, options: { now?: () => 
   function update(id: string, status: ResearchRun['status'], message: string) { db.prepare('UPDATE research_runs SET status = ?, message = ?, updated_at = ? WHERE id = ?').run(status, message, timestamp(), id); }
   function insertRun(budgetUsd: number, maxCandidates: number) {
     const id = randomUUID(), at = timestamp();
-    db.prepare("INSERT INTO research_runs(id, status, max_candidates, budget_micros, message, created_at, updated_at) VALUES(?, 'queued', ?, ?, ?, ?, ?)").run(id, maxCandidates, Math.round(budgetUsd * MICROS), 'Authorized bounded research; waiting for the worker.', at, at);
+    db.prepare("INSERT INTO research_runs(id, provider, model, status, max_candidates, budget_micros, message, created_at, updated_at) VALUES(?, ?, ?, 'queued', ?, ?, ?, ?, ?)").run(id, provider.id, provider.model, maxCandidates, Math.round(budgetUsd * MICROS), `Authorized bounded ${provider.name} research; waiting for the worker.`, at, at);
     return run(id);
   }
+  // A spending authorization belongs to one provider/model. Never transfer it at restart.
+  transaction(() => {
+    const previous = db.prepare('SELECT provider, model FROM research_settings WHERE id = 1').get()!;
+    if (previous.provider === provider.id && previous.model === provider.model) return;
+    db.prepare("UPDATE research_calls SET status = 'unknown', message = 'Provider selection changed after a submitted call. Investigate the original provider; its reservation stays held.' WHERE status = 'reserved'").run();
+    db.prepare("UPDATE research_runs SET status = 'needs_review', message = 'A prior-provider call has uncertain cost. Investigate its original provider before authorizing more work.', updated_at = ? WHERE id IN (SELECT run_id FROM research_calls WHERE status = 'unknown')").run(timestamp());
+    db.prepare("UPDATE research_runs SET status = 'failed', message = 'Provider or model changed. This authorization was closed without transfer; a new run requires founder authorization.', updated_at = ? WHERE status IN ('queued', 'running', 'paused')").run(timestamp());
+    db.prepare('UPDATE research_settings SET scheduled = 0, next_run_at = NULL, provider = ?, model = ? WHERE id = 1').run(provider.id, provider.model);
+  });
   const store: ResearchStore = {
     close() { db.close(); },
     snapshot() {
@@ -178,6 +199,7 @@ export function openResearchStore(dataDirectory: string, options: { now?: () => 
     resumeRun(id) {
       return transaction(() => {
         const current = run(id);
+        if (current.provider !== provider.id || current.model !== provider.model) throw new ApiError(409, 'This run belongs to a different provider or model. Authorize a new run for the selected provider.');
         if (current.status !== 'paused') throw new ApiError(409, 'Only a paused run can resume; failed or uncertain calls are never retried.');
         if (db.prepare("SELECT id FROM research_calls WHERE run_id = ? AND status <> 'settled' LIMIT 1").get(id)) throw new ApiError(409, 'Wait for the submitted call to finish; uncertain calls require founder investigation.');
         if (unresolved()) throw new ApiError(409, 'Investigate uncertain provider costs before resuming research.');
@@ -197,8 +219,8 @@ export function openResearchStore(dataDirectory: string, options: { now?: () => 
     },
     recoverInterrupted() {
       transaction(() => {
+        db.prepare("UPDATE research_runs SET status = 'needs_review', message = 'An interrupted provider call has unknown cost. Reservation retained; founder must investigate provider usage before more research.', updated_at = ? WHERE id IN (SELECT run_id FROM research_calls WHERE status = 'reserved')").run(timestamp());
         db.prepare("UPDATE research_calls SET status = 'unknown', message = 'The process stopped with an outstanding call. Investigate provider usage; its reservation remains held.' WHERE status = 'reserved'").run();
-        db.prepare("UPDATE research_runs SET status = 'needs_review', message = 'An interrupted provider call has unknown cost. Reservation retained; founder must investigate provider usage before more research.', updated_at = ? WHERE id IN (SELECT run_id FROM research_calls WHERE status = 'unknown')").run(timestamp());
         if (unresolved()) db.prepare('UPDATE research_settings SET scheduled = 0, next_run_at = NULL WHERE id = 1').run();
         db.prepare("UPDATE research_runs SET status = 'queued', message = 'Recovering explicitly authorized research with no outstanding provider call.', updated_at = ? WHERE status = 'running'").run(timestamp());
       });
@@ -225,6 +247,7 @@ export function openResearchStore(dataDirectory: string, options: { now?: () => 
     reserveCall(runId) {
       return transaction(() => {
         const current = run(runId);
+        if (current.provider !== provider.id || current.model !== provider.model) return null;
         if (!['queued', 'running'].includes(current.status) || unresolved()) return null;
         // This is also an atomic cross-connection single-flight guard.
         if (db.prepare("SELECT id FROM research_calls WHERE status = 'reserved' LIMIT 1").get()) return null;
@@ -251,7 +274,9 @@ export function openResearchStore(dataDirectory: string, options: { now?: () => 
         const at = timestamp();
         db.prepare("UPDATE research_calls SET status = 'settled', reserved_micros = 0, cost_micros = ?, usage = ?, request_id = ?, response_id = ?, message = ?, settled_at = ? WHERE id = ?").run(usage.costMicros, JSON.stringify(usage), settlement.requestId, settlement.responseId, settlement.failure ?? '', at, id);
         db.prepare('UPDATE research_runs SET spent_micros = spent_micros + ?, reserved_micros = reserved_micros - ?, updated_at = ? WHERE id = ?').run(usage.costMicros, Number(call.reserved_micros), at, current.id);
-        if (usage.costMicros > RESERVATION || usage.inputTokens > 3 * 272_000 || usage.outputTokens > 6000 || usage.searchCalls > 2) {
+        const inputLimit = current.provider === 'anthropic' ? 3 * 200_000 : 3 * 272_000;
+        const outputLimit = current.provider === 'anthropic' ? 3 * 6000 : 6000;
+        if (usage.costMicros > RESERVATION || usage.inputTokens > inputLimit || usage.outputTokens > outputLimit || usage.searchCalls > 2) {
           update(current.id, 'needs_review', 'Provider usage exceeded the conservative call bound. Known cost is recorded; further research is locked pending founder investigation.');
           db.prepare('UPDATE research_settings SET scheduled = 0, next_run_at = NULL WHERE id = 1').run();
           return;

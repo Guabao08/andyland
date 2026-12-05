@@ -1,4 +1,4 @@
-import { createResearchProvider, ResearchProviderError, type ResearchProvider, type ResearchProviderResult } from './research-provider.js';
+import { ResearchProviderError, type ResearchProvider, type ResearchProviderResult } from './research-provider.js';
 import type { ResearchStore } from './research-store.js';
 
 type WorkerOptions = {
@@ -6,7 +6,7 @@ type WorkerOptions = {
   getApiKey: () => Promise<string | null>;
   isPaused: () => boolean;
   excludedWebsites: () => string[];
-  provider?: ResearchProvider;
+  provider: ResearchProvider;
 };
 
 export class ResearchWorker {
@@ -19,7 +19,7 @@ export class ResearchWorker {
   private controller: AbortController | null = null;
 
   constructor(private readonly options: WorkerOptions) {
-    this.provider = options.provider ?? createResearchProvider();
+    this.provider = options.provider;
   }
 
   start(): void {

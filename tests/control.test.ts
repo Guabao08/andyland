@@ -26,7 +26,7 @@ before(async () => {
   const port = await portReady.promise;
   base = `http://127.0.0.1:${port}`;
   processHandle = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], {
-    env: { ...process.env, OPENAI_API_KEY: '', OAKSPAN_DISABLE_KEYCHAIN: '1', PORT: String(port), OAKSPAN_DATA_DIR: directory },
+    env: { ...process.env, OAKSPAN_RESEARCH_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', OAKSPAN_DISABLE_KEYCHAIN: '1', PORT: String(port), OAKSPAN_DATA_DIR: directory },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const ready = Promise.withResolvers<void>();
@@ -140,7 +140,10 @@ test('a researched prospect can gain a sourced contact without recreation or sup
 test('research cannot be authorized without a local credential or bypass its bounded budget', async () => {
   const research = await fetch(`${base}/api/research`);
   assert.equal(research.status, 200);
-  assert.equal((await research.json()).provider.configured, false);
+  const providerStatus = (await research.json()).provider;
+  assert.equal(providerStatus.configured, false);
+  assert.equal(providerStatus.id, 'anthropic');
+  assert.equal(providerStatus.model, 'claude-haiku-4-5-20251001');
   const noCredential = await mutate('/api/research/runs', { budgetUsd: 3, maxCandidates: 10 });
   assert.equal(noCredential.status, 409);
   assert.match((await noCredential.json()).error, /API key/u);
